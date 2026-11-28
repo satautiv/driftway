@@ -30,6 +30,8 @@ jobs:
       - run: npm test
       # Reported only: a slow run never fails CI (#21). Baseline in docs/PLAN.md §3.10.
       - run: npm run bench
+      # Fails CI: a full solve of the 181,440-state fixture must stay under 300 ms (#22).
+      - run: npm run perf
       - run: npm run validate-levels
 
       # Built with the GitHub Pages base path, so the deploy ships exactly this build.
