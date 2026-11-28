@@ -47,10 +47,10 @@ Every task should be finishable by a fresh session that has only this repo and t
 
 ## Commands
 
-`e2e` (#37) and `cap sync` (M6) are not set up yet; the rest work now. Keep this list current.
+`cap sync` (M6) is not set up yet; the rest work now. Keep this list current.
 
 ```bash
-npm run dev               # Vite dev server
+npm run dev               # Vite dev server (URL flags: ?debug ?test ?level=p1-05 ?anim=10)
 npm test                  # Vitest (engine, solver, all levels)
 npm run test:watch        # Vitest in watch mode
 npm run coverage          # Vitest with v8 coverage report (no threshold yet)
@@ -65,6 +65,6 @@ npm run validate-levels   # schema + start collisions + solvable + optimal match
 npm run measure           # catalogue stats: random layouts per pack weighting
 npm run report            # write docs/levels-report.md from the committed packs
 npm run build             # static build to dist/
-npm run e2e               # Playwright smoke test against the build
+npm run e2e               # Playwright smoke test against dist/ (run npm run build first)
 npx cap sync android      # copy the web build into the Android project
 ```
