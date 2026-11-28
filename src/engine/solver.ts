@@ -294,6 +294,11 @@ export interface Analysis {
   readonly deadEnds: number;
   /** Mean legal slides per node. */
   readonly branching: number;
+  /**
+   * Share of candidate slides (a tile next to the gap) that collide, over the component:
+   * 0 when the collision rules never matter, as on a board of open water.
+   */
+  readonly blockedShare: number;
   /** Nodes per `dist` value: histogram[d] = how many states are d slides from a goal. */
   readonly histogram: readonly number[];
 }
@@ -311,7 +316,11 @@ export function analyse(cl: CompiledLevel, start: BoardState = cl.start): Analys
   let qn = 0;
   let deadEnds = 0;
   let edges = 0;
+  let candidates = 0;
   for (let v = 0; v < n; v++) {
+    let e = 0;
+    while (g.states[v * 9 + e] !== -1) e++;
+    for (let di = 0; di < 4; di++) if ((FROM[e * 4 + di] ?? -1) >= 0) candidates++;
     let deg = 0;
     for (let di = 0; di < 4; di++) if ((g.adj[v * 4 + di] ?? -1) >= 0) deg++;
     degree[v] = deg;
@@ -353,6 +362,7 @@ export function analyse(cl: CompiledLevel, start: BoardState = cl.start): Analys
     degree,
     deadEnds,
     branching: n > 0 ? edges / n : 0,
+    blockedShare: candidates > 0 ? 1 - edges / candidates : 0,
     histogram: Array.from(histogram, (h) => h),
   };
 }

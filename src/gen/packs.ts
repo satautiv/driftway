@@ -17,6 +17,8 @@ export interface PackConfig {
   mode: StartMode;
   /** Multiplier per catalogue tag; a type's weight is the product over its tags (default 1). */
   tagWeights: Readonly<Record<string, number>>;
+  /** Per-type weights that replace the tag product (for mixed tiles such as reeds-pine). */
+  typeWeights?: Readonly<Record<string, number>>;
   /** Types with any of these tags are never picked. */
   exclude: readonly string[];
   /** Tutorial predicates for the first slots (#28), in order. */
@@ -33,6 +35,7 @@ export const PACKS: Readonly<Record<string, PackConfig>> = {
     band: [3, 10],
     mode: 'band',
     tagWeights: { low: 4, free: 2, pine: 1, birch: 0.5, scenery: 1 },
+    typeWeights: { 'reeds-pine': 1 },
     exclude: ['high-overhang', 'low-overhang'],
     tutorials: ['tutorial-1', 'tutorial-2', 'tutorial-3', 'tutorial-4'],
     seed: 1,
@@ -55,6 +58,8 @@ export function typeWeight(pack: PackConfig, type: PieceType): number {
   if (type.kind !== 'obstacle') return 0;
   const tags = type.tags ?? [];
   if (tags.some((t) => pack.exclude.includes(t))) return 0;
+  const fixed = pack.typeWeights?.[type.id];
+  if (fixed !== undefined) return fixed;
   let w = 1;
   for (const t of tags) w *= pack.tagWeights[t] ?? 1;
   return w;

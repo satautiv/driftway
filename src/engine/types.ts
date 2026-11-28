@@ -60,6 +60,18 @@ export interface Level {
   optimal: number;
   /** Generator seed, for reproducibility. */
   seed?: number;
+  /** Generator grade: optimal + 10 × trap (#1 item 5). Optional extension, for review tools. */
+  grade?: number;
+  /** Generator trap score, 0…1 (#1 item 5). Optional extension. */
+  trap?: number;
+  /** Tutorial step for p1-01…p1-04 (#28), read by the tips system. Optional extension. */
+  tutorial?: TutorialInfo;
+}
+
+export interface TutorialInfo {
+  step: 1 | 2 | 3 | 4;
+  /** The first move the tip points at, which bumps (step 4). */
+  bump?: { cell: number; dir: Dir };
 }
 
 /** Runtime state: which piece index sits in each cell, −1 = empty. Length 9. */

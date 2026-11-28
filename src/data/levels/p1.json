@@ -1,0 +1,386 @@
+[
+  {
+    "id": "p1-01",
+    "pack": "p1",
+    "pieces": [
+      { "type": "rock-pair", "rot": 0, "cell": 0 },
+      { "type": "log-diag", "rot": 270, "cell": 1 },
+      { "type": "rock-pair", "rot": 90, "cell": 2 },
+      { "type": "sloop", "rot": 0, "cell": 4 },
+      { "type": "log-diag", "rot": 90, "cell": 5 },
+      { "type": "reeds-edge", "rot": 270, "cell": 6 },
+      { "type": "log-diag", "rot": 0, "cell": 7 },
+      { "type": "pine-corner", "rot": 270, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 1 },
+    "optimal": 2,
+    "seed": 3525408626,
+    "grade": 5.37,
+    "trap": 0.337,
+    "tutorial": { "step": 1 }
+  },
+  {
+    "id": "p1-02",
+    "pack": "p1",
+    "pieces": [
+      { "type": "open-water", "rot": 0, "cell": 0 },
+      { "type": "log-diag", "rot": 0, "cell": 1 },
+      { "type": "sloop", "rot": 0, "cell": 2 },
+      { "type": "reeds-edge", "rot": 180, "cell": 4 },
+      { "type": "log-diag", "rot": 90, "cell": 5 },
+      { "type": "rock-pair", "rot": 270, "cell": 6 },
+      { "type": "log-diag", "rot": 180, "cell": 7 },
+      { "type": "open-water", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "E", "index": 1 },
+    "optimal": 4,
+    "seed": 4074323334,
+    "grade": 7.33,
+    "trap": 0.333,
+    "tutorial": { "step": 2 }
+  },
+  {
+    "id": "p1-03",
+    "pack": "p1",
+    "pieces": [
+      { "type": "reeds-pine", "rot": 270, "cell": 0 },
+      { "type": "rock-pair", "rot": 90, "cell": 1 },
+      { "type": "open-water", "rot": 0, "cell": 2 },
+      { "type": "reeds-pine", "rot": 90, "cell": 3 },
+      { "type": "log-diag", "rot": 90, "cell": 4 },
+      { "type": "rock-pair", "rot": 180, "cell": 6 },
+      { "type": "sloop", "rot": 0, "cell": 7 },
+      { "type": "log-diag", "rot": 180, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 2 },
+    "optimal": 5,
+    "seed": 841794798,
+    "grade": 8.41,
+    "trap": 0.341,
+    "tutorial": { "step": 3 }
+  },
+  {
+    "id": "p1-04",
+    "pack": "p1",
+    "pieces": [
+      { "type": "birch-centre", "rot": 180, "cell": 0 },
+      { "type": "pine-edge", "rot": 270, "cell": 1 },
+      { "type": "open-water", "rot": 270, "cell": 2 },
+      { "type": "open-water", "rot": 270, "cell": 3 },
+      { "type": "log-diag", "rot": 180, "cell": 5 },
+      { "type": "reeds-pine", "rot": 270, "cell": 6 },
+      { "type": "sloop", "rot": 0, "cell": 7 },
+      { "type": "rock-pair", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 1 },
+    "optimal": 7,
+    "seed": 3358081116,
+    "grade": 10.44,
+    "trap": 0.344,
+    "tutorial": { "step": 4, "bump": { "cell": 7, "dir": "N" } }
+  },
+  {
+    "id": "p1-05",
+    "pack": "p1",
+    "pieces": [
+      { "type": "reeds-edge", "rot": 270, "cell": 1 },
+      { "type": "reeds-edge", "rot": 180, "cell": 2 },
+      { "type": "pine-corner", "rot": 0, "cell": 3 },
+      { "type": "reeds-edge", "rot": 0, "cell": 4 },
+      { "type": "log-diag", "rot": 180, "cell": 5 },
+      { "type": "log-diag", "rot": 180, "cell": 6 },
+      { "type": "sloop", "rot": 90, "cell": 7 },
+      { "type": "reeds-pine", "rot": 270, "cell": 8 }
+    ],
+    "gate": { "side": "E", "index": 2 },
+    "optimal": 6,
+    "seed": 1054793719,
+    "grade": 6.08,
+    "trap": 0.008
+  },
+  {
+    "id": "p1-06",
+    "pack": "p1",
+    "pieces": [
+      { "type": "log-diag", "rot": 0, "cell": 0 },
+      { "type": "pine-corner", "rot": 90, "cell": 1 },
+      { "type": "open-water", "rot": 90, "cell": 2 },
+      { "type": "reeds-edge", "rot": 0, "cell": 4 },
+      { "type": "birch-row", "rot": 90, "cell": 5 },
+      { "type": "log-diag", "rot": 90, "cell": 6 },
+      { "type": "sloop", "rot": 0, "cell": 7 },
+      { "type": "open-water", "rot": 270, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 2 },
+    "optimal": 3,
+    "seed": 1837140500,
+    "grade": 6.44,
+    "trap": 0.344
+  },
+  {
+    "id": "p1-07",
+    "pack": "p1",
+    "pieces": [
+      { "type": "birch-centre", "rot": 270, "cell": 0 },
+      { "type": "pine-corner", "rot": 90, "cell": 1 },
+      { "type": "pine-corner", "rot": 270, "cell": 2 },
+      { "type": "reeds-edge", "rot": 0, "cell": 3 },
+      { "type": "pine-corner", "rot": 180, "cell": 4 },
+      { "type": "sloop", "rot": 180, "cell": 5 },
+      { "type": "reeds-edge", "rot": 270, "cell": 6 },
+      { "type": "open-water", "rot": 180, "cell": 8 }
+    ],
+    "gate": { "side": "S", "index": 2 },
+    "optimal": 3,
+    "seed": 273004743,
+    "grade": 6.45,
+    "trap": 0.345
+  },
+  {
+    "id": "p1-08",
+    "pack": "p1",
+    "pieces": [
+      { "type": "sloop", "rot": 90, "cell": 0 },
+      { "type": "log-diag", "rot": 270, "cell": 2 },
+      { "type": "open-water", "rot": 0, "cell": 3 },
+      { "type": "log-diag", "rot": 0, "cell": 4 },
+      { "type": "open-water", "rot": 90, "cell": 5 },
+      { "type": "rock-pair", "rot": 0, "cell": 6 },
+      { "type": "log-diag", "rot": 270, "cell": 7 },
+      { "type": "pine-edge", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 1 },
+    "optimal": 4,
+    "seed": 2764253016,
+    "grade": 7.4,
+    "trap": 0.34
+  },
+  {
+    "id": "p1-09",
+    "pack": "p1",
+    "pieces": [
+      { "type": "reeds-pine", "rot": 180, "cell": 0 },
+      { "type": "pine-corner", "rot": 90, "cell": 1 },
+      { "type": "pine-edge", "rot": 180, "cell": 2 },
+      { "type": "reeds-pine", "rot": 180, "cell": 3 },
+      { "type": "rock-pair", "rot": 180, "cell": 4 },
+      { "type": "pine-edge", "rot": 90, "cell": 5 },
+      { "type": "sloop", "rot": 90, "cell": 6 },
+      { "type": "reeds-edge", "rot": 180, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 1 },
+    "optimal": 4,
+    "seed": 2950157729,
+    "grade": 7.52,
+    "trap": 0.352
+  },
+  {
+    "id": "p1-10",
+    "pack": "p1",
+    "pieces": [
+      { "type": "reeds-edge", "rot": 0, "cell": 0 },
+      { "type": "open-water", "rot": 180, "cell": 1 },
+      { "type": "birch-row", "rot": 90, "cell": 2 },
+      { "type": "rock-pair", "rot": 180, "cell": 4 },
+      { "type": "pine-edge", "rot": 270, "cell": 5 },
+      { "type": "log-diag", "rot": 90, "cell": 6 },
+      { "type": "sloop", "rot": 90, "cell": 7 },
+      { "type": "pine-corner", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "E", "index": 2 },
+    "optimal": 5,
+    "seed": 1824833077,
+    "grade": 8.45,
+    "trap": 0.345
+  },
+  {
+    "id": "p1-11",
+    "pack": "p1",
+    "pieces": [
+      { "type": "open-water", "rot": 270, "cell": 0 },
+      { "type": "reeds-edge", "rot": 270, "cell": 1 },
+      { "type": "pine-edge", "rot": 0, "cell": 2 },
+      { "type": "reeds-edge", "rot": 270, "cell": 3 },
+      { "type": "sloop", "rot": 270, "cell": 4 },
+      { "type": "rock-pair", "rot": 0, "cell": 6 },
+      { "type": "log-diag", "rot": 180, "cell": 7 },
+      { "type": "birch-row", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "E", "index": 0 },
+    "optimal": 5,
+    "seed": 1655303882,
+    "grade": 8.47,
+    "trap": 0.347
+  },
+  {
+    "id": "p1-12",
+    "pack": "p1",
+    "pieces": [
+      { "type": "open-water", "rot": 0, "cell": 0 },
+      { "type": "open-water", "rot": 180, "cell": 1 },
+      { "type": "reeds-pine", "rot": 270, "cell": 2 },
+      { "type": "sloop", "rot": 0, "cell": 3 },
+      { "type": "open-water", "rot": 90, "cell": 4 },
+      { "type": "reeds-edge", "rot": 180, "cell": 5 },
+      { "type": "pine-corner", "rot": 180, "cell": 6 },
+      { "type": "reeds-pine", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "S", "index": 1 },
+    "optimal": 6,
+    "seed": 2907371065,
+    "grade": 9.45,
+    "trap": 0.345
+  },
+  {
+    "id": "p1-13",
+    "pack": "p1",
+    "pieces": [
+      { "type": "pine-corner", "rot": 0, "cell": 0 },
+      { "type": "rock-pair", "rot": 0, "cell": 1 },
+      { "type": "birch-row", "rot": 180, "cell": 3 },
+      { "type": "open-water", "rot": 180, "cell": 4 },
+      { "type": "sloop", "rot": 180, "cell": 5 },
+      { "type": "open-water", "rot": 180, "cell": 6 },
+      { "type": "open-water", "rot": 180, "cell": 7 },
+      { "type": "rock-pair", "rot": 270, "cell": 8 }
+    ],
+    "gate": { "side": "N", "index": 1 },
+    "optimal": 7,
+    "seed": 4238892077,
+    "grade": 9.62,
+    "trap": 0.262
+  },
+  {
+    "id": "p1-14",
+    "pack": "p1",
+    "pieces": [
+      { "type": "reeds-edge", "rot": 90, "cell": 0 },
+      { "type": "sloop", "rot": 90, "cell": 2 },
+      { "type": "reeds-edge", "rot": 0, "cell": 3 },
+      { "type": "open-water", "rot": 0, "cell": 4 },
+      { "type": "pine-corner", "rot": 0, "cell": 5 },
+      { "type": "log-diag", "rot": 90, "cell": 6 },
+      { "type": "reeds-pine", "rot": 90, "cell": 7 },
+      { "type": "birch-row", "rot": 90, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 0 },
+    "optimal": 7,
+    "seed": 2306885956,
+    "grade": 10.49,
+    "trap": 0.349
+  },
+  {
+    "id": "p1-15",
+    "pack": "p1",
+    "pieces": [
+      { "type": "open-water", "rot": 90, "cell": 0 },
+      { "type": "birch-row", "rot": 270, "cell": 1 },
+      { "type": "reeds-pine", "rot": 90, "cell": 2 },
+      { "type": "log-diag", "rot": 180, "cell": 3 },
+      { "type": "pine-corner", "rot": 90, "cell": 5 },
+      { "type": "sloop", "rot": 180, "cell": 6 },
+      { "type": "birch-row", "rot": 0, "cell": 7 },
+      { "type": "open-water", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 0 },
+    "optimal": 8,
+    "seed": 192540973,
+    "grade": 11.56,
+    "trap": 0.356
+  },
+  {
+    "id": "p1-16",
+    "pack": "p1",
+    "pieces": [
+      { "type": "sloop", "rot": 0, "cell": 0 },
+      { "type": "open-water", "rot": 0, "cell": 1 },
+      { "type": "log-diag", "rot": 270, "cell": 2 },
+      { "type": "rock-pair", "rot": 90, "cell": 3 },
+      { "type": "birch-row", "rot": 0, "cell": 5 },
+      { "type": "pine-corner", "rot": 0, "cell": 6 },
+      { "type": "open-water", "rot": 90, "cell": 7 },
+      { "type": "reeds-edge", "rot": 270, "cell": 8 }
+    ],
+    "gate": { "side": "W", "index": 2 },
+    "optimal": 8,
+    "seed": 3422640924,
+    "grade": 11.87,
+    "trap": 0.387
+  },
+  {
+    "id": "p1-17",
+    "pack": "p1",
+    "pieces": [
+      { "type": "pine-corner", "rot": 270, "cell": 0 },
+      { "type": "pine-corner", "rot": 180, "cell": 1 },
+      { "type": "reeds-pine", "rot": 270, "cell": 2 },
+      { "type": "log-diag", "rot": 270, "cell": 3 },
+      { "type": "log-diag", "rot": 180, "cell": 4 },
+      { "type": "pine-corner", "rot": 180, "cell": 5 },
+      { "type": "sloop", "rot": 90, "cell": 6 },
+      { "type": "reeds-edge", "rot": 0, "cell": 8 }
+    ],
+    "gate": { "side": "E", "index": 2 },
+    "optimal": 9,
+    "seed": 1858872741,
+    "grade": 12.49,
+    "trap": 0.349
+  },
+  {
+    "id": "p1-18",
+    "pack": "p1",
+    "pieces": [
+      { "type": "log-diag", "rot": 90, "cell": 0 },
+      { "type": "reeds-edge", "rot": 0, "cell": 1 },
+      { "type": "reeds-pine", "rot": 180, "cell": 2 },
+      { "type": "birch-row", "rot": 270, "cell": 3 },
+      { "type": "sloop", "rot": 270, "cell": 4 },
+      { "type": "pine-corner", "rot": 270, "cell": 5 },
+      { "type": "reeds-edge", "rot": 90, "cell": 7 },
+      { "type": "pine-corner", "rot": 180, "cell": 8 }
+    ],
+    "gate": { "side": "E", "index": 0 },
+    "optimal": 10,
+    "seed": 1983459198,
+    "grade": 12.69,
+    "trap": 0.269
+  },
+  {
+    "id": "p1-19",
+    "pack": "p1",
+    "pieces": [
+      { "type": "rock-pair", "rot": 90, "cell": 0 },
+      { "type": "sloop", "rot": 90, "cell": 1 },
+      { "type": "pine-edge", "rot": 0, "cell": 2 },
+      { "type": "log-diag", "rot": 0, "cell": 3 },
+      { "type": "pine-edge", "rot": 180, "cell": 4 },
+      { "type": "reeds-edge", "rot": 90, "cell": 5 },
+      { "type": "pine-edge", "rot": 0, "cell": 7 },
+      { "type": "log-diag", "rot": 270, "cell": 8 }
+    ],
+    "gate": { "side": "N", "index": 2 },
+    "optimal": 10,
+    "seed": 1405182945,
+    "grade": 12.71,
+    "trap": 0.271
+  },
+  {
+    "id": "p1-20",
+    "pack": "p1",
+    "pieces": [
+      { "type": "sloop", "rot": 90, "cell": 0 },
+      { "type": "birch-row", "rot": 180, "cell": 1 },
+      { "type": "reeds-pine", "rot": 0, "cell": 2 },
+      { "type": "log-diag", "rot": 90, "cell": 3 },
+      { "type": "rock-pair", "rot": 0, "cell": 5 },
+      { "type": "reeds-edge", "rot": 0, "cell": 6 },
+      { "type": "birch-centre", "rot": 0, "cell": 7 },
+      { "type": "pine-edge", "rot": 180, "cell": 8 }
+    ],
+    "gate": { "side": "S", "index": 1 },
+    "optimal": 9,
+    "seed": 1284331017,
+    "grade": 12.93,
+    "trap": 0.393
+  }
+]
