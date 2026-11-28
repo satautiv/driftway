@@ -210,6 +210,18 @@ Levels are committed JSON, and each carries its `seed` so it can be rebuilt. CI 
 
 ---
 
+### 3.9 Tooling decisions (M0)
+
+Picked by Claude under delegation, each with its reason:
+
+- **Node 26 LTS** in `.nvmrc` (CI uses it); `engines` allows ≥ 22.12 because that is Vite 8's floor.
+- **TypeScript 6.0**, not 7.0: typescript-eslint 8 supports only TS < 6.1. Revisit when it supports TS 7.
+- **Four tsconfigs** on a shared `tsconfig.base.json`: app (DOM, `src/` minus `gen`), engine (`lib: ES2022`, `types: []`, so DOM or Node use fails), gen (engine + Node types, no DOM) and tooling (tests, configs). `npm run typecheck` runs all four.
+- **Boundaries** via `eslint-plugin-import-x` `no-restricted-paths` (it resolves relative paths) plus `no-restricted-imports` for packages; `tests/boundaries.test.ts` proves each rule fires.
+- **Vitest 5** benchmarks use the test-context `bench` fixture (`*.bench.ts`, run by `npm run bench`); the Vitest 4 `bench()` export is gone.
+- **Deploy is a job inside `ci.yml`**, not a separate `pages.yml`: it `needs` every check job, runs only on pushes to `main`, and deploys the exact `dist/` that CI built with `VITE_BASE=/<repo>/`. One file, and a red CI can't deploy.
+- **`404.html`** is a copy of `index.html`, written by a small Vite plugin, so `npm run build` output is identical locally and in CI.
+
 ## 4. Implementation plan (issues)
 
 Rules of the road for whoever implements (human or Claude):
@@ -227,7 +239,7 @@ Rules of the road for whoever implements (human or Claude):
 | 11 | M0 | ESLint/Prettier + architecture boundary rules |
 | 12 | M0 | Vitest setup |
 | 13 | M0 | CI workflow (ci.yml) |
-| 14 | M0 | GitHub Pages deploy workflow (pages.yml) |
+| 14 | M0 | GitHub Pages deploy (deploy job in ci.yml, §3.9) |
 | 15 | M0 | Owner: rename repo, enable Pages |
 | **3** | **M1** | **Epic: engine** |
 | 16 | M1 | Engine types + zod schemas |

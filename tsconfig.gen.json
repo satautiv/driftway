@@ -1,0 +1,9 @@
+{
+  // Node-only generator CLIs: engine + data + Node types, still no DOM.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["node"]
+  },
+  "include": ["src/gen/**/*.ts", "src/engine/**/*.ts", "src/data/**/*.json"]
+}
