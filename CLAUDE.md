@@ -11,6 +11,16 @@ A 3D sliding-tile puzzle (a sailboat escaping a forest lake) for web (GitHub Pag
 
 - Build in milestone order (M0 → M7). Don't start the next milestone until the current one's "Done when" passes in CI.
 - One issue at a time. Keep CI green.
+- **Never change Core rules without asking Vytautas** (comment on #1).
+- **Decision ownership:** Vytautas isn't a game programmer and has asked Claude to make technical, engine, tooling, visual, audio and level-generation decisions itself. Pick the best option, record it in `docs/PLAN.md` (or the issue) with a one-line reason, and carry on without asking. Ask Vytautas only about:
+  - Core rules
+  - player-facing economy (stars, hints, ads)
+  - money and accounts
+  - legal and naming
+  - anything only Vytautas can do (`owner-action`)
+- `src/engine` is pure TypeScript: no DOM, no three.js, no imports from other `src/` folders. `render/` and `ui/` talk to the game only through snapshots and intents.
+- Originality: lake, sailboat and tree theme only. Never use "SmartGames", "Asteroid Escape" or similar names in code, UI, store text or marketing. Never copy booklet levels. All levels come from our generator.
+- Engine changes ship with tests in the same commit series.
 
 ## Git workflow (standing permission from Vytautas)
 
@@ -27,10 +37,6 @@ Every task should be finishable by a fresh session that has only this repo and t
 - **End of a task:** tick the acceptance boxes, comment on the issue (what was done, anything open), update `docs/PROGRESS.md` if a milestone moved, then commit and push. Only then is the task done.
 - Decisions go into `docs/SPEC.md` / `docs/PLAN.md` / #1, not just into chat.
 - Keep tool output small: use targeted reads and greps, and `head`/`tail` on long logs and test output.
-- **Never change Core rules without asking Vytautas** (comment on #1).
-- `src/engine` is pure TypeScript: no DOM, no three.js, no imports from other `src/` folders. `render/` and `ui/` talk to the game only through snapshots and intents.
-- Originality: lake, sailboat and tree theme only. Never use "SmartGames", "Asteroid Escape" or similar names in code, UI, store text or marketing. Never copy booklet levels. All levels come from our generator.
-- Engine changes ship with tests in the same PR.
 
 ## Commands
 
