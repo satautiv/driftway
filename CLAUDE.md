@@ -34,6 +34,7 @@ A 3D sliding-tile puzzle (a sailboat escaping a forest lake) for web (GitHub Pag
   - merge it with a **merge commit**, not squash or rebase, so the working branch stays compatible for the next PR
   - never merge with red or pending CI, and never merge a branch that isn't Claude's own work
 - After a merge, check that the Pages deploy succeeded (once #14 exists).
+- **Branches:** Vytautas allows deleting branches that are merged or no longer needed. A cloud session's git proxy only lets it push, or delete, its _own_ branch, so other leftover branches are removed by GitHub's "Automatically delete head branches" setting or in the GitHub UI. Never delete `main` or a branch with unmerged work.
 
 ## Session handoff (context management)
 
