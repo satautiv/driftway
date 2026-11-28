@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, typecheck, test, validate, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run validate-levels
+
+      # Built with the GitHub Pages base path, so the deploy ships exactly this build.
+      - run: npm run build
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+
+  e2e:
+    name: Playwright smoke test
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Placeholder until the Playwright smoke test lands (#37)."
+
+  bundle-size:
+    name: Bundle size
+    needs: check
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Placeholder until the bundle-size check lands (#48)."
