@@ -247,6 +247,23 @@ Picked by Claude under delegation, each with its reason:
 
   The SPEC target is < 2 µs, so both columns meet it. Vitest's numbers run higher because its module runner wraps exports in getters (it prints a warning about this). The property tests take about 4 s locally against a 10 s budget.
 
+### 3.11 Solver and generator decisions (M2)
+
+Picked by Claude under delegation, each with its reason:
+
+- **Solver = precomputed sweep tables + one shared grid** (`src/engine/solver.ts`). Per level, each piece × cell × direction gets the grid indices its fast-path voxels pass at k = 1…3. Expanding a state stamps 8 pieces, tests ≤ 4 slides plus the exit, then clears only what it stamped. *Why: it is `slideOnGrid`'s fast path with the loop bounds hoisted out, and a property test checks they agree on every candidate move.*
+- **Child keys come from the parent key with two digit changes** (`key − d·10^(8−from) + d·10^(8−gap)`), stored in `KeyTable` (open addressing on `Uint32Array`, Fibonacci hashing, doubles at 50% load). *Why: no rescan and no string keys.*
+- **`analyse` keeps the whole graph** (≤ 4 neighbours per node in an `Int32Array`) and runs the multi-source goal BFS on it. *Why: moves are reversible (#21), so the graph is undirected and the second BFS is pure array work.*
+- **Measured** on the 181,440-state fixture (`tests/helpers/worst.ts`), full `analyse`: **87 ms median in CI with plain Node** (`npm run perf`, which fails CI at ≥ 300 ms), 68 ms in the Vitest bench, and 90–125 ms in the cloud container. `solve` stops at the first goal: < 1 ms there. All 45 committed levels validate in under 0.1 s.
+- **Catalogue v1** is the §2.3 table. Two draft shapes were duplicates under rotation and were redrawn (`willow-arch`, `jetty-plank`). Each type has `tags` (an optional field on top of SPEC), and a pack weight is the product of its tag weights, with per-type overrides.
+- **Start selection, band packs:** each band slot gets a **target optimal**, and the targets are spread evenly over the band. A start is picked at random (seeded) from the states at exactly that distance. *Why: "the farthest state ≤ band max" (#1 item 4) would make every pack-1 level 10 moves long. BFS layers are contiguous, so every target up to the component's maximum exists.* Packs 4–5 keep `hardest`.
+- **No max-trap tie-break for the start.** *Why: the #1 item 5 trap formula rewards more first moves, so the highest-trap start always had the gap in the centre cell, and every level looked the same.* Trap and grade are still computed and stored as #1 defines them, and packs are sorted by grade.
+- **Candidates per slot: 6**, keep the one with the highest `blockedShare`, the share of slides into the gap that collide. *Why: it prefers boards where the collision rules actually matter over boards that are pure sliding.*
+- **Seeds:** layout seed = `hashSeed(hashSeed(packSeed, fnv(packId)), attempt)`. A level rebuilds from its `seed` + `optimal` (+ `tutorial.step`), and a test rebuilds every committed level. Pack seeds are recorded in `src/gen/packs.ts`: p1 = 1, p2 = 1.
+- **Dedupe:** the same type multiset, or the same canonical signature over all 8 board symmetries (the mirrors from #26 plus the rotations). The signature compares class voxels, not type ids, so a mirrored tile that matches another type is still caught.
+- **Tutorial predicates** (`src/gen/tutorials.ts`): (1) optimal 2, the boat slides into the gate cell and leaves the same way, ≤ 1 tall tile; (2) a tile in the gate cell, optimal 3–5; (3) the solution slides a low-only tile under a boom overhang, optimal 4–6; (4) the boat's slide toward the gate bumps a tall tile on layer 2, optimal 6–8, with `tutorial.bump` stored for the hand icon. Levels gain optional `grade`, `trap` and `tutorial` fields.
+- **Pack files** are written through Prettier with the repo config (one piece per line), so `npm run lint` accepts them unchanged and regenerating gives no diff.
+
 ## 4. Implementation plan (issues)
 
 Rules of the road for whoever implements (human or Claude):

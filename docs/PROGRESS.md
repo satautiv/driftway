@@ -47,4 +47,19 @@ One entry per milestone: what was done, what's still open, links to issues and P
   - The solver should call `slideOnGrid` with an incremental grid (PLAN §1.3).
 - One slip: a commit in #74 was pushed with a Prettier warning that the local check missed (CI caught it, and the next commit fixed it). Checks are now run by exit code, not by grepping their output.
 
-Next: M2 (#4), starting with the solver and the piece catalogue.
+## M2, solver, catalogue and generator: 2026-11-28 ✅ done
+
+- PR #77: #22 solver, #23 `show`, #24 catalogue, #25 + #26 generator, #27 `validate-levels`, #28 tutorial predicates, #29 packs 1–2.
+- **Solver** (`src/engine/solver.ts`, `hash.ts`): `solve` (BFS with path), `analyse` (full component + multi-source goal BFS: distances, farthest states, dead ends, branching, blocked share), `hintMove`, `pathFrom`, `trapScore` and the per-level `cachedAnalysis` for runtime hints. A full analysis of the 181,440-state fixture takes **87 ms median in CI** (plain Node). The SPEC target is 300 ms, and `npm run perf` fails CI above it. Details and decisions are in PLAN §3.11.
+- **Catalogue** (`src/data/pieces.json`): 18 obstacle types plus the sloop, 3 of them with low overhangs and none with corner overhangs. Two draft shapes were redrawn because they duplicated others under rotation. Tests now use the shipped catalogue.
+- **Generator** (`npm run gen`): seeded sampling, the SPEC rejection rules, a target optimal per slot spread over the band, a seeded start choice, trap and grade (#1 item 5), mirror- and rotation-aware dedupe, tutorial predicates, and Prettier-formatted output. Every level rebuilds from its seed (tested), and regenerating p1 gives the committed file byte for byte (tested).
+- **Content:** p1 *Still Water* has 20 levels: tutorials of 2, 4, 5 and 7 moves, then 16 levels of 3–10. p2 *Pine Shore* has 25 levels of 8–18. Both packs use pack seed 1. Histograms, piece usage and per-level seeds are in [`docs/levels-report.md`](levels-report.md). Every level was reviewed with `npm run show`. A first pass picked the highest-trap start, which put the gap in the centre in every level, so start choice is now seeded-random (PLAN §3.11).
+- `validate-levels` runs in CI on all 45 levels, in under 0.1 s. Hand-editing one `optimal` turns it red with a table (level, rule, expected, actual).
+- No Core rules changed and no new questions for #1.
+- Open for M3 and later:
+  - p1 is gentle by design: it has no obstacle overhangs, so low tiles all play alike, and 2–6% of slides are blocked. Tune both from playtests.
+  - The trap score barely separates levels (most fall at 0.3–0.4). Consider a better difficulty measure in M5 before packs 3–5.
+  - `validateCatalogue` still requires exactly 1 boat type.
+  - `cachedAnalysis` is ready for hints. The Web Worker wrapper comes with hints (M5).
+
+Next: M3 (#5), the playable web prototype.
