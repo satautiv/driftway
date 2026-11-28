@@ -264,6 +264,29 @@ Picked by Claude under delegation, each with its reason:
 - **Tutorial predicates** (`src/gen/tutorials.ts`): (1) optimal 2, the boat slides into the gate cell and leaves the same way, ≤ 1 tall tile; (2) a tile in the gate cell, optimal 3–5; (3) the solution slides a low-only tile under a boom overhang, optimal 4–6; (4) the boat's slide toward the gate bumps a tall tile on layer 2, optimal 6–8, with `tutorial.bump` stored for the hand icon. Levels gain optional `grade`, `trap` and `tutorial` fields.
 - **Pack files** are written through Prettier with the repo config (one piece per line), so `npm run lint` accepts them unchanged and regenerating gives no diff.
 
+### 3.12 Prototype decisions (M3)
+
+Picked by Claude under delegation, each with its reason:
+
+- **`src/game/types.ts` declares its own plain types** (`Dir`, `BoardSnapshot`, `BumpInfo`, `TestHooks`, …) instead of re-exporting engine types. *Why: render/ui then never depend on the engine, even transitively, and e2e can import them without pulling in the app.*
+- **The controller queues a closure, not a move** (one slot; `restart`, `undo` and `hint` queue too, `toggleXray` runs at once). *Why: every intent goes through the same "playing → run, animating → queue, else drop" rule.*
+- **Every loop is even-length.** The gap walks a grid, which is bipartite, so a position can't recur after an odd number of moves. The #30 "3-move loop" example is tested as 4- and 8-move loops (one of them only rotates identical water tiles).
+- **Bump info carries the mover's voxel** (`moverVoxel` = hit spot − k·dir − cell origin) as well as the hit spot. *Why: the flash marks both voxels, and the mover's flash rides along with its tile.*
+- **Placeholders are drawn from collision voxels, not props.** Low voxels are full-spot blocks 0–0.45, high voxels float at 1.1–2.2, a thin trunk joins them where a spot holds both, and the sloop has a hull, white mast, a 5-spot boom at 1.3–1.6 and a sail spanning it. *Why: what you see is exactly what collides. The first try (low blocks to 0.7, sun from behind) read as one height band in screenshots.*
+- **The sun comes from the camera side (south-west), lower than the default.** *Why: shadows then fall up the screen, away from the viewer, and a tall thing's long shadow is the clearest height cue.*
+- **Camera fit:** binary search on distance so the board's 3D box fits 92% of the width (portrait) or 86% (landscape) between the HUD bars, then `setViewOffset` centres it in the free band. The fit is measured at orbit 0, so orbiting doesn't make the board jump.
+- **Picking raycasts the props first, then the board plane.** *Why: a player taps what they see, and a canopy can cover the tile behind it. Tests tap through `visiblePoint(cell)`, which finds an uncovered point of the tile.*
+- **Swipe direction = the board direction whose on-screen vector best matches the drag**, which equals the dominant axis when the camera isn't yawed. *Why: with the 20° yaw (± orbit), screen axes and board axes differ.*
+- **Overlays are one InstancedMesh each, with an alpha-map border texture** (opaque edges, faint fill). *Why: outlined translucent boxes in one draw call; the x-ray turns off depth testing to show through canopies.*
+- **The hint arrow lies flat on the hinted tile, drawn over everything.** *Why: at canopy height it projected onto the neighbouring tile and pointed the player at the wrong piece.*
+- **Hints run in a module Web Worker** (`solverWorker.ts`, Vite `?worker`) that analyses a level right after it loads and answers from the cached distances, or with an early-exit BFS if a hint comes first. Measured: the biggest component (p2-06, 165,936 states) analyses in about 100 ms in the container's headless Chromium, with **no main-thread long task** while it runs.
+- **The HUD shows the optimal count as "Goal"** next to Moves and Best. *Why: playtesters need to know what 3★ takes; it's a UI choice, not economy.*
+- **Progress is session-only** (`game/progress.ts`) until the save system (#49). Every level is open; unlocks are #50.
+- **URL flags:** `?debug` (voxel overlay, spot grid, fps), `?test` (animations ×0.1, no reduced-motion detection, read-only `window.__driftway`), `?level=p1-05` (open a level directly), `?anim=10` (animations 10× slower, for checking frames by eye).
+- **Playwright pinned to 1.63.0**, the version preinstalled in the cloud container, so local runs need no browser download. CI installs Chromium itself and plays the exact `dist` artifact it deploys, under the Pages base path.
+- **The smoke test plays all of pack 1** through Next on a desktop (keyboard) and a phone profile (taps), not just p1-01. *Why: that is the M3 Done-when, and it costs about 30 s.*
+- **Bundle:** 170 kB gzip for the app plus a separate worker chunk, against the 450 kB budget (the CI check is #48).
+
 ## 4. Implementation plan (issues)
 
 Rules of the road for whoever implements (human or Claude):
