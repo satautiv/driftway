@@ -20,7 +20,8 @@
     "test:watch": "vitest",
     "coverage": "vitest run --coverage",
     "bench": "vitest bench --run --silent=false",
-    "perf": "tsx tests/perf/solver.ts"
+    "perf": "tsx tests/perf/solver.ts",
+    "measure": "tsx src/gen/cli/measure.ts"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

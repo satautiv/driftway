@@ -14,3 +14,4 @@ export * from './errors';
 export * from './validate';
 export * from './hash';
 export * from './solver';
+export * from './prng';
