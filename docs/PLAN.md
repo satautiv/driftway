@@ -53,7 +53,7 @@ The spec defines trap as "dead ends or farther from the goal than the start". If
 
 ### 1.5 Naming conflict
 
-The repository was first called `asteroid-escape`, which the spec's own originality rules forbid in code and marketing, and the GitHub Pages URL would have carried it. **Done:** Vytautas renamed it to `driftway` on 2026-11-28 (#15). The Vite `base` still comes from an env var, so any future rename is a one-line change.
+The repository's first name was a borrowed product name, which the spec's own originality rules forbid, and the GitHub Pages URL would have carried it. **Done:** Vytautas renamed it to `driftway` on 2026-11-28 (#15). The Vite `base` still comes from an env var, so any future rename is a one-line change.
 
 ---
 
