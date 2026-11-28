@@ -62,4 +62,23 @@ One entry per milestone: what was done, what's still open, links to issues and P
   - `validateCatalogue` still requires exactly 1 boat type.
   - `cachedAnalysis` is ready for hints. The Web Worker wrapper comes with hints (M5).
 
-Next: M3 (#5), the playable web prototype.
+## M3, playable web prototype: 2026-11-28 ✅ done
+
+- PR #78 (merged): #30 controller, #31 scene and placeholder props, #32 `?debug` overlay and x-ray, #33 input, #34 animations, #35 UI, #36 solver worker and hints, #37 Playwright smoke test. #38 (playtest round 1) stays open for Vytautas's notes.
+- **Live:** https://satautiv.github.io/driftway/ plays packs 1 and 2 on desktop and phone. CI run 41 deployed `main` @ 0723853 after its Playwright job played that exact artifact under the `/driftway/` base path. This cloud container can't reach github.io (the proxy refuses it), so Claude hasn't opened the live URL itself. Swipe or tap a tile next to the empty square, and swipe or tap the boat out through the river mouth. On a keyboard: arrows, Enter = sail out, Z undo, R restart, H hint, X x-ray. A 2-finger drag or right-drag turns the view, and it springs back.
+- **Controller** (`src/game/controller.ts`): the loop-free counter with Map-backed loop cuts that never move tiles, a one-slot input queue, and bump info naming both colliding voxels. Every loop has an even length (the gap walks a bipartite grid), so the #30 "3-move loop" is tested as 4- and 8-move loops.
+- **View** (`src/render/`): placeholder boxes built from the collision voxels (low 0–0.45, high 1.1–2.2, boom 1.3–1.6), the sun on the camera side so tall things cast long visible shadows, a camera fitted between the HUD bars, picking that respects what's in front, swipes mapped through the camera yaw, and instanced debug and x-ray overlays.
+- **UI** (`src/ui/`): a router with a browser-history back stack, lily-pad level select with pack tabs, the HUD (Moves / Goal / Best), a bottom bar, the complete dialog, and a `t()` string stub.
+- **Hints** run in a module Web Worker. The biggest level (p2-06, 166k states) analyses in about 100 ms with no main-thread long task. Following hints from random boards always exits in exactly the optimal count (test).
+- **Tests:** 191 Vitest tests, plus 10 Playwright tests in CI on the deployed artifact. They include all 20 pack-1 levels through Next by keyboard (desktop) and by taps (Pixel 7), p1-01 by swipes, a blocked move, and a hint → 2★.
+- **Visual checks:** screenshots at 1280×800, 360×640 and 390×844 of level select, play, bump flash (`?anim=12`), x-ray, hint, `?debug` and the complete dialog. Five levels' debug voxels were checked against `npm run show`. Fixes that came from looking: lower low blocks, the sun moved to the camera side, and the hint arrow moved onto its tile.
+- **Bundle:** 170 kB gzip plus the worker chunk (budget 450 kB; the CI check is #48).
+- All decisions with reasons are in PLAN §3.12. No Core rules changed and no new questions for #1.
+- **Slip:** commit d550c55 was pushed with a typecheck error (the e2e type import pulled the app into the Node tooling project). The next commit fixed it. Gates now run chained with `&&` before the commit, so a red check stops it.
+- Open for M4 and later:
+  - The playtest round (#38): heights on real phones, swipe feel, orbit, iPhone Safari, Firefox. Claude couldn't test real GPUs or browsers other than Chromium.
+  - The fps readout in `?debug` shows 0 while the render loop sleeps.
+  - Reduced motion only skips the travel (the fade is #45). The exit doesn't turn the boat bow-first yet (#41).
+  - Progress is lost on reload (#49), and every level is open (#50).
+
+Next: M4 (#6), art, sound and feel.
