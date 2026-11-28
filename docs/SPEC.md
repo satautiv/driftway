@@ -310,7 +310,7 @@ The flow is short: open the app, tap Play, and you're on the next unsolved level
 3. **Level select:** a grid of numbered lily pads with 0–3 stars. The next unsolved level glows.
 4. **Play:** board in the middle. Top HUD: back, level number, moves count, best. Bottom bar: Undo, Restart, Hint (shows hint count), X-ray toggle.
 5. **Level complete:** stars, moves vs best, buttons for Next, Replay and Levels. Show an interstitial here only if the Monetization rules allow it.
-6. **Settings:** music, sounds, haptics, reduced motion, language (EN and LT in v1), privacy choices (Android), reset progress (asks twice).
+6. **Settings:** music, sounds, haptics, reduced motion, language (English only in v1; Lithuanian and others later, #69, with all text already going through a translation layer), privacy choices (Android), reset progress (asks twice).
 
 ### Tutorial (pack 1, levels 1–4)
 
@@ -335,7 +335,7 @@ interface SaveV1 {
   levels: Record<string, { best: number; stars: 0 | 1 | 2 | 3; hinted: boolean }>;
   hints: number;
   lastFreeHintAt: number; // epoch ms
-  settings: { music: number; sfx: number; haptics: boolean; reducedMotion: boolean | 'system'; lang: 'en' | 'lt' };
+  settings: { music: number; sfx: number; haptics: boolean; reducedMotion: boolean | 'system'; lang: 'en' }; // more languages later; old saves stay valid
   privacy?: { adsConsent: 'granted' | 'denied' | 'unknown' };
 }
 ```
@@ -415,7 +415,7 @@ Build in this order. Each milestone ends with a commit, green CI, and a short no
    - Done when: all levels validate in CI, pack 1 optimal moves run 3–10, and a text-mode board printer (`npm run show -- p1-07`) prints any level for review.
 4. **M3 — Playable prototype (web).** three.js scene with simple boxes for props, debug voxel overlay, swipe/tap/keyboard input, slide and bump animations, undo, restart, win detection, level select.
    - Done when: pack 1 can be played start to finish in the browser on desktop and phone, and the Playwright smoke test passes. Deploy it to Pages for first playtests.
-5. **M4 — Art, sound and feel.** Procedural low-poly props, water shader, shadows, exit and complete animations, sound effects, haptics, tutorial levels 1–4 with tips, settings, EN/LT text.
+5. **M4 — Art, sound and feel.** Procedural low-poly props, water shader, shadows, exit and complete animations, sound effects, haptics, tutorial levels 1–4 with tips, settings, English text through a translation layer (other languages after v1).
    - Done when: performance targets hold on a mid-range phone browser, and reduced motion works.
 6. **M5 — Progress and content.** Save data with migration, stars, pack unlocks, hints (free and daily), packs 3–5 generated and tuned from playtest notes.
    - Done when: 120 levels validate, and progress survives reload and corrupted-save tests.

@@ -188,7 +188,7 @@ A small state machine: `loading → playing ⇄ animating → exiting → comple
 
 ### 3.5 UI (src/ui)
 
-Plain DOM and CSS over the canvas. A screen router keeps a **back stack**, which the Android back button uses later. Screens: title, packs, levels, play HUD, complete dialog, settings. All text goes through `i18n.t(key)` with `en.json` and `lt.json`.
+Plain DOM and CSS over the canvas. A screen router keeps a **back stack**, which the Android back button uses later. Screens: title, packs, levels, play HUD, complete dialog, settings. All text goes through `i18n.t(key)` with `en.json`. v1 is English only, and Lithuanian comes after launch (#69, reviewed by Vytautas).
 
 ### 3.6 Platform (src/platform)
 
@@ -261,7 +261,7 @@ Rules of the road for whoever implements (human or Claude):
 | 41 | M4 | Feel: wake, exit sequence, level-complete celebration |
 | 42 | M4 | Audio: synthesised SFX + music, volume buses |
 | 43 | M4 | Platform layer skeleton + web haptics |
-| 44 | M4 | i18n (EN/LT) + Settings screen |
+| 44 | M4 | i18n framework (English) + Settings screen |
 | 45 | M4 | Reduced motion |
 | 46 | M4 | Tutorial tips system |
 | 47 | M4 | Title screen + 2-tap Play flow |
@@ -286,6 +286,7 @@ Rules of the road for whoever implements (human or Claude):
 | 63 | M7 | Owner: Play Console, Data safety, testing tracks |
 | 64 | M7 | Release checklist, crash/ANR check, web → Play link |
 | 65 | – | Post-v1 backlog |
+| 69 | – | Lithuanian translation (after v1) |
 
 ### Critical path
 
