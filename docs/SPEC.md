@@ -180,7 +180,7 @@ The engine is pure TypeScript with no DOM or three.js imports, so the game, the 
 - Keep a `Uint8Array` occupancy grid of 11×11×3 spots: the 9×9 board plus a 1-spot margin on every side for overhangs. Each entry holds the piece index + 1 (0 = free). Index = layer·121 + (y+1)·11 + (x+1).
 - `canSlide(state, pieceIdx, dir)`: temporarily clear the moving piece from the grid. For k = 1..3, check each of its voxels shifted by k·dir. Stop at the first occupied entry and return \`{ ok: false, k, voxel, otherPiece }\`, which Rendering uses for the bump; otherwise return \`{ ok: true }\`. Then restore. Voxels that leave the 11×11 margin are free (they're past the board edge).
 - `legalMoves(state)`: at most 4 candidates, the pieces next to the empty cell, plus the exit move when the boat is at the gate cell. Always run `canSlide` on each.
-- `apply(state, move)` returns a new state. The engine never mutates state in place, which keeps undo simple: an undo stack of states.
+- `apply(state, move)` returns a new state. The engine never mutates state in place, which keeps undo simple: an undo history of `(stateKey, move)` entries. Undo applies the reverse of the last recorded move to the current board, which is always legal because moves are reversible.
 - Performance target: `canSlide` under 2 µs. Its cost is at most 3 offsets × about 10 voxels.
 
 ### Solver
@@ -323,6 +323,7 @@ The flow is short: open the app, tap Play, and you're on the next unsolved level
 ### Hints, undo and restart
 
 - Undo and restart are free and unlimited. **Undo takes the move back off the counter**, so the counter always shows the length of the current path from the start (= the depth of the undo stack). Restart resets it to 0. Stars still mean "you found a shortest path", and a player who explores with undo doesn't have to restart and replay to earn 3 stars.
+- **Loops drop out.** After every move, look up the new position's state key in the undo history. If it is already there, cut the history back to that point. A tile swiped straight back counts as −1, and a longer loop (for example three moves that end where you started) disappears too. So the counter always equals the length of the current path **with no loops in it**. The board itself never jumps: identical tiles may have swapped places, so the current board is kept exactly as it is, and only the history is shortened.
 - Hints: the player starts with 3. One more comes from each rewarded ad (Android) or every 24 hours (web and Android). A hint shows the next optimal move from the current position.
 - Free daily hints are only given while the player has fewer than 3, so a week away still means coming back to 3. Hints from rewarded ads have no cap.
 - Using a hint caps that solve at 2 stars, so 3 stars always means solved without help. Each level keeps its best stars and best move count across all attempts, so a later solve without hints can still earn 3 stars.

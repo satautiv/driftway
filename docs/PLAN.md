@@ -121,7 +121,7 @@ These are produced by the generator with **constraint predicates** (`--require t
 
 ### 2.6 Scoring, hints, progression
 
-These follow the spec: stars at ≤ optimal, ≤ ⌈1.5·optimal⌉, otherwise 1; undo and restart are free; hints are capped at 2 stars; a pack unlocks at 60% of the previous pack's stars. Decided by Vytautas (#1 items 7–9, now in SPEC): **undo takes the move back off the counter**, so the counter is the current path length and Restart resets it. Free daily hints only top up to 3, while rewarded hints have no cap. Each level keeps its best stars and best move count across all attempts.
+These follow the spec: stars at ≤ optimal, ≤ ⌈1.5·optimal⌉, otherwise 1; undo and restart are free; hints are capped at 2 stars; a pack unlocks at 60% of the previous pack's stars. Decided by Vytautas (#1 items 7–9 and 18, now in SPEC): **undo takes the move back off the counter**, and **any move that returns to a position already in the undo history cuts the history back to that point**. The counter is therefore the current loop-free path length, and Restart resets it. Free daily hints only top up to 3, while rewarded hints have no cap. Each level keeps its best stars and best move count across all attempts.
 
 ### 2.7 Input decisions (confirm in #1)
 
