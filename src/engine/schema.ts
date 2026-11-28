@@ -36,6 +36,7 @@ export const PieceTypeSchema = z.object({
   kind: z.enum(['boat', 'obstacle'], { error: "kind must be 'boat' or 'obstacle'" }),
   voxels: z.array(VoxelSchema),
   props: z.array(PropPlacementSchema),
+  tags: z.optional(z.array(z.string())),
 });
 
 export const CatalogueSchema = z.array(PieceTypeSchema);
@@ -58,6 +59,16 @@ export const LevelSchema = z.object({
   }),
   optimal: z.int({ error: 'optimal must be an integer' }).check(z.gte(1)),
   seed: z.optional(z.int({ error: 'seed must be an integer' })),
+  grade: z.optional(z.number()),
+  trap: z.optional(z.number().check(z.gte(0), z.lte(1))),
+  tutorial: z.optional(
+    z.object({
+      step: z.literal([1, 2, 3, 4], { error: 'tutorial step must be 1–4' }),
+      bump: z.optional(
+        z.object({ cell: intIn(0, 8, 'bump cell'), dir: z.enum(['N', 'E', 'S', 'W']) }),
+      ),
+    }),
+  ),
 });
 
 /** A pack file (`src/data/levels/<pack>.json`) is a plain array of levels. */
@@ -65,10 +76,11 @@ export const PackSchema = z.array(LevelSchema);
 
 // Compile-time proof that the schemas produce exactly the SPEC types.
 type Same<A, B> = [A] extends [B] ? ([B] extends [A] ? true : false) : false;
-type Strip<T> = { [K in keyof T]: Exclude<T[K], undefined> };
+/** Drops `| undefined` from optional fields at every depth (zod's optional() adds it). */
+type Strip<T> = T extends object ? { [K in keyof T]: Strip<Exclude<T[K], undefined>> } : T;
 export type SchemaMatchesSpec = [
   Same<Strip<z.infer<typeof LevelSchema>>, Strip<Level>>,
-  Same<Omit<z.infer<typeof PieceTypeSchema>, 'props'>, Omit<PieceType, 'props'>>,
+  Same<Strip<Omit<z.infer<typeof PieceTypeSchema>, 'props'>>, Strip<Omit<PieceType, 'props'>>>,
 ] extends [true, true]
   ? true
   : never;

@@ -47,20 +47,23 @@ Every task should be finishable by a fresh session that has only this repo and t
 
 ## Commands
 
-`gen`, `show` and `validate-levels` are placeholders until M2; the rest work now. Keep this list current.
+`e2e` (#37) and `cap sync` (M6) are not set up yet; the rest work now. Keep this list current.
 
 ```bash
 npm run dev               # Vite dev server
 npm test                  # Vitest (engine, solver, all levels)
 npm run test:watch        # Vitest in watch mode
 npm run coverage          # Vitest with v8 coverage report (no threshold yet)
-npm run bench             # Vitest benchmarks (tests/**/*.bench.ts)
+npm run bench             # Vitest benchmarks (tests/**/*.bench.ts), reported only
+npm run perf              # solver gate: 181,440-state analyse < 300 ms (plain Node, fails CI)
 npm run lint              # ESLint + boundary rules + Prettier check
 npm run format            # Prettier write + ESLint --fix
 npm run typecheck         # tsc for app, engine (no DOM), gen (Node) and tooling
-npm run gen -- --pack p2 --count 25 --seed 42   # generate a level pack
-npm run show -- p1-07     # print a level as ASCII (add --solve for the solution)
+npm run gen -- --pack p2 [--count 25] [--seed 42] [--require tutorial-3] [--dry-run]   # write a pack (default seed = the one in src/gen/packs.ts)
+npm run show -- p1-07     # print a level as text (--solve, --steps, --file path.json)
 npm run validate-levels   # schema + start collisions + solvable + optimal matches
+npm run measure           # catalogue stats: random layouts per pack weighting
+npm run report            # write docs/levels-report.md from the committed packs
 npm run build             # static build to dist/
 npm run e2e               # Playwright smoke test against the build
 npx cap sync android      # copy the web build into the Android project

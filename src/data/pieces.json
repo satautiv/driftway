@@ -1,0 +1,255 @@
+[
+  {
+    "id": "sloop",
+    "kind": "boat",
+    "tags": ["boat"],
+    "voxels": [
+      { "dx": 1, "dy": 0, "layer": 1 },
+      { "dx": 1, "dy": 1, "layer": 1 },
+      { "dx": 1, "dy": 2, "layer": 1 },
+      { "dx": 1, "dy": 1, "layer": 2 },
+      { "dx": -1, "dy": 1, "layer": 2 },
+      { "dx": 0, "dy": 1, "layer": 2 },
+      { "dx": 2, "dy": 1, "layer": 2 },
+      { "dx": 3, "dy": 1, "layer": 2 }
+    ],
+    "props": [{ "model": "sloop", "dx": 1, "dy": 1 }]
+  },
+  {
+    "id": "open-water",
+    "kind": "obstacle",
+    "tags": ["free", "water"],
+    "voxels": [],
+    "props": [
+      { "model": "lily", "dx": 0.4, "dy": 1.8 },
+      { "model": "lily", "dx": 2.2, "dy": 0.5, "scale": 0.8 }
+    ]
+  },
+  {
+    "id": "rock-pair",
+    "kind": "obstacle",
+    "tags": ["low"],
+    "voxels": [
+      { "dx": 0, "dy": 0, "layer": 1 },
+      { "dx": 1, "dy": 0, "layer": 1 }
+    ],
+    "props": [
+      { "model": "rock-s", "dx": 0, "dy": 0 },
+      { "model": "rock-l", "dx": 1, "dy": 0 }
+    ]
+  },
+  {
+    "id": "reeds-edge",
+    "kind": "obstacle",
+    "tags": ["low"],
+    "voxels": [
+      { "dx": 0, "dy": 0, "layer": 1 },
+      { "dx": 0, "dy": 1, "layer": 1 },
+      { "dx": 0, "dy": 2, "layer": 1 }
+    ],
+    "props": [
+      { "model": "reeds", "dx": 0, "dy": 0 },
+      { "model": "reeds", "dx": 0, "dy": 1 },
+      { "model": "reeds", "dx": 0, "dy": 2 }
+    ]
+  },
+  {
+    "id": "log-diag",
+    "kind": "obstacle",
+    "tags": ["low"],
+    "voxels": [
+      { "dx": 0, "dy": 0, "layer": 1 },
+      { "dx": 1, "dy": 1, "layer": 1 },
+      { "dx": 2, "dy": 2, "layer": 1 }
+    ],
+    "props": [{ "model": "log", "dx": 1, "dy": 1, "rot": 45, "scale": 1.4 }]
+  },
+  {
+    "id": "birch-centre",
+    "kind": "obstacle",
+    "tags": ["scenery", "birch", "tall"],
+    "voxels": [
+      { "dx": 1, "dy": 1, "layer": 1 },
+      { "dx": 1, "dy": 1, "layer": 2 }
+    ],
+    "props": [{ "model": "birch", "dx": 1, "dy": 1 }]
+  },
+  {
+    "id": "pine-corner",
+    "kind": "obstacle",
+    "tags": ["pine", "tall"],
+    "voxels": [
+      { "dx": 2, "dy": 0, "layer": 1 },
+      { "dx": 2, "dy": 0, "layer": 2 }
+    ],
+    "props": [{ "model": "pine", "dx": 2, "dy": 0 }]
+  },
+  {
+    "id": "pine-edge",
+    "kind": "obstacle",
+    "tags": ["pine", "tall"],
+    "voxels": [
+      { "dx": 1, "dy": 0, "layer": 1 },
+      { "dx": 1, "dy": 0, "layer": 2 }
+    ],
+    "props": [{ "model": "pine", "dx": 1, "dy": 0 }]
+  },
+  {
+    "id": "birch-row",
+    "kind": "obstacle",
+    "tags": ["birch", "tall", "wall"],
+    "voxels": [
+      { "dx": 0, "dy": 2, "layer": 1 },
+      { "dx": 1, "dy": 2, "layer": 1 },
+      { "dx": 2, "dy": 2, "layer": 1 },
+      { "dx": 0, "dy": 2, "layer": 2 },
+      { "dx": 1, "dy": 2, "layer": 2 },
+      { "dx": 2, "dy": 2, "layer": 2 }
+    ],
+    "props": [
+      { "model": "birch", "dx": 0, "dy": 2 },
+      { "model": "birch", "dx": 1, "dy": 2, "scale": 1.1 },
+      { "model": "birch", "dx": 2, "dy": 2, "scale": 0.9 }
+    ]
+  },
+  {
+    "id": "reeds-pine",
+    "kind": "obstacle",
+    "tags": ["pine", "tall", "low"],
+    "voxels": [
+      { "dx": 0, "dy": 2, "layer": 1 },
+      { "dx": 1, "dy": 2, "layer": 1 },
+      { "dx": 2, "dy": 2, "layer": 1 },
+      { "dx": 2, "dy": 2, "layer": 2 }
+    ],
+    "props": [
+      { "model": "reeds", "dx": 0, "dy": 2 },
+      { "model": "reeds", "dx": 1, "dy": 2 },
+      { "model": "pine", "dx": 2, "dy": 2 }
+    ]
+  },
+  {
+    "id": "pine-ne-lean",
+    "kind": "obstacle",
+    "tags": ["pine", "tall", "lean", "high-overhang"],
+    "voxels": [
+      { "dx": 2, "dy": 0, "layer": 1 },
+      { "dx": 2, "dy": 0, "layer": 2 },
+      { "dx": 1, "dy": 0, "layer": 2 },
+      { "dx": 3, "dy": 0, "layer": 2 }
+    ],
+    "props": [{ "model": "pine", "dx": 2, "dy": 0, "scale": 1.1 }]
+  },
+  {
+    "id": "willow-lean-e",
+    "kind": "obstacle",
+    "tags": ["willow", "tall", "lean", "high-overhang"],
+    "voxels": [
+      { "dx": 2, "dy": 1, "layer": 1 },
+      { "dx": 1, "dy": 1, "layer": 2 },
+      { "dx": 2, "dy": 0, "layer": 2 },
+      { "dx": 2, "dy": 1, "layer": 2 },
+      { "dx": 2, "dy": 2, "layer": 2 },
+      { "dx": 3, "dy": 1, "layer": 2 }
+    ],
+    "props": [{ "model": "willow", "dx": 2, "dy": 1, "rot": 90, "scale": 1.3 }]
+  },
+  {
+    "id": "willow-lean-corner",
+    "kind": "obstacle",
+    "tags": ["willow", "tall", "lean", "high-overhang"],
+    "voxels": [
+      { "dx": 2, "dy": 2, "layer": 1 },
+      { "dx": 1, "dy": 2, "layer": 2 },
+      { "dx": 2, "dy": 1, "layer": 2 },
+      { "dx": 2, "dy": 2, "layer": 2 },
+      { "dx": 3, "dy": 2, "layer": 2 },
+      { "dx": 2, "dy": 3, "layer": 2 }
+    ],
+    "props": [{ "model": "willow", "dx": 2, "dy": 2, "rot": 135, "scale": 1.2 }]
+  },
+  {
+    "id": "willow-arch",
+    "kind": "obstacle",
+    "tags": ["willow", "tall", "lean", "high-overhang"],
+    "voxels": [
+      { "dx": 0, "dy": 1, "layer": 1 },
+      { "dx": 0, "dy": 0, "layer": 2 },
+      { "dx": 0, "dy": 1, "layer": 2 },
+      { "dx": 0, "dy": 2, "layer": 2 },
+      { "dx": -1, "dy": 0, "layer": 2 },
+      { "dx": -1, "dy": 2, "layer": 2 }
+    ],
+    "props": [{ "model": "willow", "dx": 0, "dy": 1, "rot": 270, "scale": 1.2 }]
+  },
+  {
+    "id": "branch-over",
+    "kind": "obstacle",
+    "tags": ["birch", "tall", "lean", "high-overhang"],
+    "voxels": [
+      { "dx": 0, "dy": 1, "layer": 1 },
+      { "dx": 0, "dy": 1, "layer": 2 },
+      { "dx": 1, "dy": 1, "layer": 2 },
+      { "dx": 2, "dy": 1, "layer": 2 },
+      { "dx": 3, "dy": 1, "layer": 2 }
+    ],
+    "props": [{ "model": "birch", "dx": 0, "dy": 1, "rot": 90, "scale": 1.2 }]
+  },
+  {
+    "id": "birch-split",
+    "kind": "obstacle",
+    "tags": ["birch", "tall", "lean", "high-overhang"],
+    "voxels": [
+      { "dx": 0, "dy": 1, "layer": 1 },
+      { "dx": 2, "dy": 1, "layer": 1 },
+      { "dx": 0, "dy": 1, "layer": 2 },
+      { "dx": 2, "dy": 1, "layer": 2 },
+      { "dx": -1, "dy": 1, "layer": 2 },
+      { "dx": 3, "dy": 1, "layer": 2 }
+    ],
+    "props": [
+      { "model": "birch", "dx": 0, "dy": 1, "rot": 270 },
+      { "model": "birch", "dx": 2, "dy": 1, "rot": 90 }
+    ]
+  },
+  {
+    "id": "log-end",
+    "kind": "obstacle",
+    "tags": ["low", "low-overhang"],
+    "voxels": [
+      { "dx": 0, "dy": 1, "layer": 1 },
+      { "dx": 1, "dy": 1, "layer": 1 },
+      { "dx": 2, "dy": 1, "layer": 1 },
+      { "dx": 3, "dy": 1, "layer": 1 }
+    ],
+    "props": [{ "model": "log", "dx": 1.5, "dy": 1, "rot": 90, "scale": 1.3 }]
+  },
+  {
+    "id": "jetty-plank",
+    "kind": "obstacle",
+    "tags": ["low", "low-overhang"],
+    "voxels": [
+      { "dx": 0, "dy": 2, "layer": 1 },
+      { "dx": 1, "dy": 2, "layer": 1 },
+      { "dx": 2, "dy": 2, "layer": 1 },
+      { "dx": 1, "dy": 3, "layer": 1 }
+    ],
+    "props": [{ "model": "jetty", "dx": 1, "dy": 2.2 }]
+  },
+  {
+    "id": "fallen-pine",
+    "kind": "obstacle",
+    "tags": ["pine", "tall", "low-overhang"],
+    "voxels": [
+      { "dx": -1, "dy": 0, "layer": 1 },
+      { "dx": 0, "dy": 0, "layer": 1 },
+      { "dx": 1, "dy": 0, "layer": 1 },
+      { "dx": 2, "dy": 0, "layer": 1 },
+      { "dx": 2, "dy": 0, "layer": 2 }
+    ],
+    "props": [
+      { "model": "log", "dx": 0.5, "dy": 0, "rot": 90, "scale": 1.3 },
+      { "model": "rock-l", "dx": 2, "dy": 0, "scale": 1.4 }
+    ]
+  }
+]

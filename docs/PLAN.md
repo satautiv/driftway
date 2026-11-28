@@ -70,9 +70,9 @@ Open the app, tap Play (≤ 2 taps), land on the next unsolved level. Then: read
 - **Overhang** means something pokes 1 spot over a neighbouring tile. High overhangs are branches and the boom. Low overhangs are log ends, jetty planks and fallen trunks. Every collision involves an overhang, so overhangs are where the puzzle's depth comes from. The boom blocks vertical slides of neighbouring tiles, leaning branches block tall things sliding past, and low overhangs catch the hull's bow or stern and low rocks.
 - The **blocked-move flash** is the teacher. It always names the exact colliding voxels, and the x-ray toggle lets players check clearances themselves.
 
-### 2.3 Draft piece catalogue (finalised in #24)
+### 2.3 Piece catalogue v1 (`src/data/pieces.json`, #24)
 
-Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are −1 or 3.
+The shipped catalogue. Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are −1 or 3.
 
 | id | Looks like | L1 | L2 | Gameplay role |
 | --- | --- | --- | --- | --- |
@@ -89,14 +89,14 @@ Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are �
 | `pine-ne-lean` | leaning pine | (2,0) | (2,0) (1,0) (3,0) | first high overhang |
 | `willow-lean-e` | willow leaning E | (2,1) | (1,1) (2,0) (2,1) (2,2) (3,1) | big lean |
 | `willow-lean-corner` | willow SE | (2,2) | (1,2) (2,1) (2,2) (3,2) (2,3) | double overhang |
-| `willow-arch` | willow W | (0,1) | (0,0) (0,1) (0,2) (−1,1) | wall + lean |
+| `willow-arch` | willow W, two boughs drooping west | (0,1) | (0,0) (0,1) (0,2) (−1,0) (−1,2) | wall + a gap the boom fits through |
 | `branch-over` | long branch | (0,1) | (0,1) (1,1) (2,1) (3,1) | boom-like bar |
 | `birch-split` | 2 birches leaning out | (0,1) (2,1) | (0,1) (2,1) (−1,1) (3,1) | double overhang |
 | `log-end` | floating log, end poking E | (0,1) (1,1) (2,1) **(3,1)** | – | **low overhang**: catches the hull and low rocks |
-| `jetty-plank` | small jetty, plank over S edge | (1,0) (1,1) (1,2) **(1,3)** | – | **low overhang** under the boom's height |
+| `jetty-plank` | small jetty along the S edge, plank over it | (0,2) (1,2) (2,2) **(1,3)** | – | **low overhang** under the boom's height |
 | `fallen-pine` | fallen trunk, root plate standing | **(−1,0)** (0,0) (1,0) (2,0) | (2,0) | **low overhang** + a high blocker |
 
-That makes 18 obstacles plus the sloop, the spec's maximum. Compared with the first draft, `pine-pair` and `pine-cluster` were dropped to make room for the 3 low-overhang tiles. `jetty-plank` needs a new visual-only `jetty` prop model, which has been added to SPEC → Data model. Pack themes weight these: pack 1 is mostly low tiles with a pine or two and no obstacle overhangs, pack 2 is pines, pack 3 is willows and branches, pack 4 introduces low overhangs on mixed, dense boards, and pack 5 has no weighting.
+That makes 18 obstacles plus the sloop, the spec's maximum. #24 changed two draft shapes because they duplicated others under rotation (the draft `willow-arch` was `willow-lean-e` at 180°, and the draft `jetty-plank` was `log-end` at 90°); a test now checks that no two types share a class in any rotation, apart from `birch-centre`, which is scenery and plays like open water. Each type carries `tags` for pack weighting (an optional field on top of the SPEC shape). Compared with the first draft, `pine-pair` and `pine-cluster` were dropped to make room for the 3 low-overhang tiles. `jetty-plank` needs a new visual-only `jetty` prop model, which has been added to SPEC → Data model. Pack themes weight these: pack 1 is mostly low tiles with a pine or two and no obstacle overhangs, pack 2 is pines, pack 3 is willows and branches, pack 4 introduces low overhangs on mixed, dense boards, and pack 5 has no weighting.
 
 ### 2.4 Difficulty ramp
 
@@ -246,6 +246,23 @@ Picked by Claude under delegation, each with its reason:
 | `legalMoves`, per state | 1.55 µs | 3.13 µs |
 
   The SPEC target is < 2 µs, so both columns meet it. Vitest's numbers run higher because its module runner wraps exports in getters (it prints a warning about this). The property tests take about 4 s locally against a 10 s budget.
+
+### 3.11 Solver and generator decisions (M2)
+
+Picked by Claude under delegation, each with its reason:
+
+- **Solver = precomputed sweep tables + one shared grid** (`src/engine/solver.ts`). Per level, each piece × cell × direction gets the grid indices its fast-path voxels pass at k = 1…3. Expanding a state stamps 8 pieces, tests ≤ 4 slides plus the exit, then clears only what it stamped. *Why: it is `slideOnGrid`'s fast path with the loop bounds hoisted out, and a property test checks they agree on every candidate move.*
+- **Child keys come from the parent key with two digit changes** (`key − d·10^(8−from) + d·10^(8−gap)`), stored in `KeyTable` (open addressing on `Uint32Array`, Fibonacci hashing, doubles at 50% load). *Why: no rescan and no string keys.*
+- **`analyse` keeps the whole graph** (≤ 4 neighbours per node in an `Int32Array`) and runs the multi-source goal BFS on it. *Why: moves are reversible (#21), so the graph is undirected and the second BFS is pure array work.*
+- **Measured** on the 181,440-state fixture (`tests/helpers/worst.ts`), full `analyse`: **87 ms median in CI with plain Node** (`npm run perf`, which fails CI at ≥ 300 ms), 68 ms in the Vitest bench, and 90–125 ms in the cloud container. `solve` stops at the first goal: < 1 ms there. All 45 committed levels validate in under 0.1 s.
+- **Catalogue v1** is the §2.3 table. Two draft shapes were duplicates under rotation and were redrawn (`willow-arch`, `jetty-plank`). Each type has `tags` (an optional field on top of SPEC), and a pack weight is the product of its tag weights, with per-type overrides.
+- **Start selection, band packs:** each band slot gets a **target optimal**, and the targets are spread evenly over the band. A start is picked at random (seeded) from the states at exactly that distance. *Why: "the farthest state ≤ band max" (#1 item 4) would make every pack-1 level 10 moves long. BFS layers are contiguous, so every target up to the component's maximum exists.* Packs 4–5 keep `hardest`.
+- **No max-trap tie-break for the start.** *Why: the #1 item 5 trap formula rewards more first moves, so the highest-trap start always had the gap in the centre cell, and every level looked the same.* Trap and grade are still computed and stored as #1 defines them, and packs are sorted by grade.
+- **Candidates per slot: 6**, keep the one with the highest `blockedShare`, the share of slides into the gap that collide. *Why: it prefers boards where the collision rules actually matter over boards that are pure sliding.*
+- **Seeds:** layout seed = `hashSeed(hashSeed(packSeed, fnv(packId)), attempt)`. A level rebuilds from its `seed` + `optimal` (+ `tutorial.step`), and a test rebuilds every committed level. Pack seeds are recorded in `src/gen/packs.ts`: p1 = 1, p2 = 1.
+- **Dedupe:** the same type multiset, or the same canonical signature over all 8 board symmetries (the mirrors from #26 plus the rotations). The signature compares class voxels, not type ids, so a mirrored tile that matches another type is still caught.
+- **Tutorial predicates** (`src/gen/tutorials.ts`): (1) optimal 2, the boat slides into the gate cell and leaves the same way, ≤ 1 tall tile; (2) a tile in the gate cell, optimal 3–5; (3) the solution slides a low-only tile under a boom overhang, optimal 4–6; (4) the boat's slide toward the gate bumps a tall tile on layer 2, optimal 6–8, with `tutorial.bump` stored for the hand icon. Levels gain optional `grade`, `trap` and `tutorial` fields.
+- **Pack files** are written through Prettier with the repo config (one piece per line), so `npm run lint` accepts them unchanged and regenerating gives no diff.
 
 ## 4. Implementation plan (issues)
 
