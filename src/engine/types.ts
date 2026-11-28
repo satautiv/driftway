@@ -20,6 +20,11 @@ export interface PieceType {
   voxels: Voxel[];
   /** Visual objects; not used by the engine. */
   props: PropPlacement[];
+  /**
+   * Theme tags for the generator's pack weighting (`low`, `pine`, `lean`, `low-overhang`, …).
+   * Optional extension of the SPEC shape (#24); the engine ignores it.
+   */
+  tags?: string[];
 }
 
 export type PropModel =

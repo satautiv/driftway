@@ -70,9 +70,9 @@ Open the app, tap Play (≤ 2 taps), land on the next unsolved level. Then: read
 - **Overhang** means something pokes 1 spot over a neighbouring tile. High overhangs are branches and the boom. Low overhangs are log ends, jetty planks and fallen trunks. Every collision involves an overhang, so overhangs are where the puzzle's depth comes from. The boom blocks vertical slides of neighbouring tiles, leaning branches block tall things sliding past, and low overhangs catch the hull's bow or stern and low rocks.
 - The **blocked-move flash** is the teacher. It always names the exact colliding voxels, and the x-ray toggle lets players check clearances themselves.
 
-### 2.3 Draft piece catalogue (finalised in #24)
+### 2.3 Piece catalogue v1 (`src/data/pieces.json`, #24)
 
-Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are −1 or 3.
+The shipped catalogue. Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are −1 or 3.
 
 | id | Looks like | L1 | L2 | Gameplay role |
 | --- | --- | --- | --- | --- |
@@ -89,14 +89,14 @@ Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are �
 | `pine-ne-lean` | leaning pine | (2,0) | (2,0) (1,0) (3,0) | first high overhang |
 | `willow-lean-e` | willow leaning E | (2,1) | (1,1) (2,0) (2,1) (2,2) (3,1) | big lean |
 | `willow-lean-corner` | willow SE | (2,2) | (1,2) (2,1) (2,2) (3,2) (2,3) | double overhang |
-| `willow-arch` | willow W | (0,1) | (0,0) (0,1) (0,2) (−1,1) | wall + lean |
+| `willow-arch` | willow W, two boughs drooping west | (0,1) | (0,0) (0,1) (0,2) (−1,0) (−1,2) | wall + a gap the boom fits through |
 | `branch-over` | long branch | (0,1) | (0,1) (1,1) (2,1) (3,1) | boom-like bar |
 | `birch-split` | 2 birches leaning out | (0,1) (2,1) | (0,1) (2,1) (−1,1) (3,1) | double overhang |
 | `log-end` | floating log, end poking E | (0,1) (1,1) (2,1) **(3,1)** | – | **low overhang**: catches the hull and low rocks |
-| `jetty-plank` | small jetty, plank over S edge | (1,0) (1,1) (1,2) **(1,3)** | – | **low overhang** under the boom's height |
+| `jetty-plank` | small jetty along the S edge, plank over it | (0,2) (1,2) (2,2) **(1,3)** | – | **low overhang** under the boom's height |
 | `fallen-pine` | fallen trunk, root plate standing | **(−1,0)** (0,0) (1,0) (2,0) | (2,0) | **low overhang** + a high blocker |
 
-That makes 18 obstacles plus the sloop, the spec's maximum. Compared with the first draft, `pine-pair` and `pine-cluster` were dropped to make room for the 3 low-overhang tiles. `jetty-plank` needs a new visual-only `jetty` prop model, which has been added to SPEC → Data model. Pack themes weight these: pack 1 is mostly low tiles with a pine or two and no obstacle overhangs, pack 2 is pines, pack 3 is willows and branches, pack 4 introduces low overhangs on mixed, dense boards, and pack 5 has no weighting.
+That makes 18 obstacles plus the sloop, the spec's maximum. #24 changed two draft shapes because they duplicated others under rotation (the draft `willow-arch` was `willow-lean-e` at 180°, and the draft `jetty-plank` was `log-end` at 90°); a test now checks that no two types share a class in any rotation, apart from `birch-centre`, which is scenery and plays like open water. Each type carries `tags` for pack weighting (an optional field on top of the SPEC shape). Compared with the first draft, `pine-pair` and `pine-cluster` were dropped to make room for the 3 low-overhang tiles. `jetty-plank` needs a new visual-only `jetty` prop model, which has been added to SPEC → Data model. Pack themes weight these: pack 1 is mostly low tiles with a pine or two and no obstacle overhangs, pack 2 is pines, pack 3 is willows and branches, pack 4 introduces low overhangs on mixed, dense boards, and pack 5 has no weighting.
 
 ### 2.4 Difficulty ramp
 
