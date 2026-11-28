@@ -180,7 +180,7 @@ The engine is pure TypeScript with no DOM or three.js imports, so the game, the 
 - Keep a `Uint8Array` occupancy grid of 11×11×3 spots: the 9×9 board plus a 1-spot margin on every side for overhangs. Each entry holds the piece index + 1 (0 = free). Index = layer·121 + (y+1)·11 + (x+1).
 - `canSlide(state, pieceIdx, dir)`: temporarily clear the moving piece from the grid. For k = 1..3, check each of its voxels shifted by k·dir. Stop at the first occupied entry and return \`{ ok: false, k, voxel, otherPiece }\`, which Rendering uses for the bump; otherwise return \`{ ok: true }\`. Then restore. Voxels that leave the 11×11 margin are free (they're past the board edge).
 - `legalMoves(state)`: at most 4 candidates, the pieces next to the empty cell, plus the exit move when the boat is at the gate cell. Always run `canSlide` on each.
-- `apply(state, move)` returns a new state. The engine never mutates state in place, which keeps undo simple: an undo stack of states.
+- `apply(state, move)` returns a new state. The engine never mutates state in place, which keeps undo simple: an undo history of `(stateKey, move)` entries. Undo applies the reverse of the last recorded move to the current board, which is always legal because moves are reversible.
 - Performance target: `canSlide` under 2 µs. Its cost is at most 3 offsets × about 10 voxels.
 
 ### Solver
@@ -310,7 +310,7 @@ The flow is short: open the app, tap Play, and you're on the next unsolved level
 3. **Level select:** a grid of numbered lily pads with 0–3 stars. The next unsolved level glows.
 4. **Play:** board in the middle. Top HUD: back, level number, moves count, best. Bottom bar: Undo, Restart, Hint (shows hint count), X-ray toggle.
 5. **Level complete:** stars, moves vs best, buttons for Next, Replay and Levels. Show an interstitial here only if the Monetization rules allow it.
-6. **Settings:** music, sounds, haptics, reduced motion, language (EN and LT in v1), privacy choices (Android), reset progress (asks twice).
+6. **Settings:** music, sounds, haptics, reduced motion, language (English only in v1; Lithuanian and others later, #69, with all text already going through a translation layer), privacy choices (Android), reset progress (asks twice).
 
 ### Tutorial (pack 1, levels 1–4)
 
@@ -323,6 +323,7 @@ The flow is short: open the app, tap Play, and you're on the next unsolved level
 ### Hints, undo and restart
 
 - Undo and restart are free and unlimited. **Undo takes the move back off the counter**, so the counter always shows the length of the current path from the start (= the depth of the undo stack). Restart resets it to 0. Stars still mean "you found a shortest path", and a player who explores with undo doesn't have to restart and replay to earn 3 stars.
+- **Loops drop out.** After every move, look up the new position's state key in the undo history. If it is already there, cut the history back to that point. A tile swiped straight back counts as −1, and a longer loop (for example three moves that end where you started) disappears too. So the counter always equals the length of the current path **with no loops in it**. The board itself never jumps: identical tiles may have swapped places, so the current board is kept exactly as it is, and only the history is shortened.
 - Hints: the player starts with 3. One more comes from each rewarded ad (Android) or every 24 hours (web and Android). A hint shows the next optimal move from the current position.
 - Free daily hints are only given while the player has fewer than 3, so a week away still means coming back to 3. Hints from rewarded ads have no cap.
 - Using a hint caps that solve at 2 stars, so 3 stars always means solved without help. Each level keeps its best stars and best move count across all attempts, so a later solve without hints can still earn 3 stars.
@@ -335,7 +336,7 @@ interface SaveV1 {
   levels: Record<string, { best: number; stars: 0 | 1 | 2 | 3; hinted: boolean }>;
   hints: number;
   lastFreeHintAt: number; // epoch ms
-  settings: { music: number; sfx: number; haptics: boolean; reducedMotion: boolean | 'system'; lang: 'en' | 'lt' };
+  settings: { music: number; sfx: number; haptics: boolean; reducedMotion: boolean | 'system'; lang: 'en' }; // more languages later; old saves stay valid
   privacy?: { adsConsent: 'granted' | 'denied' | 'unknown' };
 }
 ```
@@ -415,7 +416,7 @@ Build in this order. Each milestone ends with a commit, green CI, and a short no
    - Done when: all levels validate in CI, pack 1 optimal moves run 3–10, and a text-mode board printer (`npm run show -- p1-07`) prints any level for review.
 4. **M3 — Playable prototype (web).** three.js scene with simple boxes for props, debug voxel overlay, swipe/tap/keyboard input, slide and bump animations, undo, restart, win detection, level select.
    - Done when: pack 1 can be played start to finish in the browser on desktop and phone, and the Playwright smoke test passes. Deploy it to Pages for first playtests.
-5. **M4 — Art, sound and feel.** Procedural low-poly props, water shader, shadows, exit and complete animations, sound effects, haptics, tutorial levels 1–4 with tips, settings, EN/LT text.
+5. **M4 — Art, sound and feel.** Procedural low-poly props, water shader, shadows, exit and complete animations, sound effects, haptics, tutorial levels 1–4 with tips, settings, English text through a translation layer (other languages after v1).
    - Done when: performance targets hold on a mid-range phone browser, and reduced motion works.
 6. **M5 — Progress and content.** Save data with migration, stars, pack unlocks, hints (free and daily), packs 3–5 generated and tuned from playtest notes.
    - Done when: 120 levels validate, and progress survives reload and corrupted-save tests.
