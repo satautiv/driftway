@@ -1,0 +1,9 @@
+{
+  // Pure engine: no DOM lib and no ambient types, so any DOM or Node use fails here.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": ["src/engine/**/*.ts"]
+}

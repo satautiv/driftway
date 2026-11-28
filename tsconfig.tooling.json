@@ -1,0 +1,9 @@
+{
+  // Tests, e2e and tool configs (Node, with DOM types for opt-in DOM tests).
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": ["tests/**/*.ts", "e2e/**/*.ts", "*.config.ts"]
+}
