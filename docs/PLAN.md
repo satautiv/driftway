@@ -10,20 +10,22 @@ Companion to [`SPEC.md`](SPEC.md). The spec says **what** the game must do. This
 
 ## 1. What the spec analysis turned up
 
-I read the rules closely and ran a throwaway prototype (engine, BFS and "hardest start" search, about 150 lines of JS) on random boards built from a draft 17-tile catalogue. Five findings shape the plan.
+I read the rules closely and ran a throwaway prototype (engine, BFS and "hardest start" search, about 150 lines of JS) on random boards built from a draft 17-tile catalogue. Five findings shaped the plan. Vytautas has since resolved #1 items 1–3, and the spec was updated to match.
 
-### 1.1 Only layer-2 edge and overhang voxels ever collide
+### 1.1 What can collide (decided, now in SPEC → Core rules)
 
-- A piece's layer-1 voxels never leave its own cell, because overhangs are layer-2 only. During a slide the moving piece only passes through its source cell and the empty cell, and neither holds another piece's layer-1 voxels. So **layer 1 can never collide**. That includes the hull, rocks, reeds, logs and trunks.
-- A cell's **centre spot (1,1)** is two spots from every cell edge, and overhangs reach only one spot. So nothing can ever reach a centre voxel. That includes the mast and a centred birch canopy.
-- This matches the spec ("low rocks pass underneath"). It does mean that, collision-wise, a tile is fully described by its **layer-2 voxels on the 8 edge spots and the 12 overhang spots**.
+My first analysis showed that, with overhangs on layer 2 only, layer 1 could never collide, which left the low/high idea mostly visual. **Vytautas's decision (#1 item 1):** overhangs are now allowed on **layer 1 too** (a floating log end, a jetty plank, a fallen trunk reaching over a tile edge). Only layer-0 overhangs are rejected. The facts that still hold are recorded in SPEC → "What can collide":
+
+- **Layers never mix.** Layer 1 only hits layer 1, and layer 2 only hits layer 2, so "low passes under high" always holds.
+- **Every collision involves at least one overhang voxel**, because a slide only passes through the moving piece's own cell and the empty cell.
+- **The centre spot (1,1) can never be hit** (2 spots from every edge, and overhangs reach 1). Objects there are scenery.
 
 Consequences:
 
-1. **Piece classes.** The solver groups pieces whose rotated collision-relevant voxel sets are equal. This is a strict superset of the spec's "same type and rotation are interchangeable". For example, every tile that has only low objects is one class. State spaces shrink and the solver gets faster. No rule changes.
-2. **Catalogue design.** Gameplay variety comes only from layer-2 edge and overhang patterns. Low-only tiles are visual variety plus "teaching" tiles: they look like obstacles but never block.
-3. **Art readability rule.** A prop's high part must visually cover *exactly* its layer-2 footprint. A wide canopy drawn over a 1-spot voxel would teach the wrong rule. This is enforced by the debug overlay (#32) and checked in review.
-4. The engine still keeps the full 3-layer grid from the spec, so future boat types or rule changes stay possible.
+1. **Piece classes (SPEC → Data model).** The boat is its own class. An obstacle's class is its rotated voxels on layers 1–2 minus the centre spot. Optionally, per level, a layer with no overhang anywhere in that level is left out too. For example, a level without low overhangs merges all low-only tiles into one class. This shrinks state spaces and speeds up the solver.
+2. **Catalogue design.** Variety comes from edge and overhang patterns on *both* layers. Low tiles without overhangs now matter whenever a low overhang (a log end or a jetty) is nearby. Catalogue v1 has at least 3 layer-1 overhang tiles and no corner overhangs (corner overhangs are allowed by the validator, #1 item 2).
+3. **Art readability rule.** A prop's visual must cover *exactly* its voxel footprint on each layer. Low overhangs must visibly poke over the tile edge at hull height, and tall parts must match their layer-2 voxels. This is enforced by the debug overlay (#32) and checked in review.
+4. **Tests.** A property test checks that every collision `canSlide` reports is on matching layers, includes an overhang and is never at a centre spot (#21).
 
 ### 1.2 The "hardest start" is far too hard for early packs
 
@@ -33,15 +35,15 @@ Prototype result for 30 random layouts, 18 of them solvable:
 | --- | --- | --- | --- | --- | --- | --- |
 | Layouts | 3 | 5 | 2 | 4 | 1 | 3 |
 
-The top results were 58, 57 and 55 moves. **Pack 5 (30+) is easy to reach. Pack 1 (3–10) is never reached** by step 4 of the spec's generator as written. Proposal (asked in #1): choose the farthest reachable state *whose distance falls inside the pack's band*, breaking ties by trap score. BFS layers are contiguous, so any distance up to the maximum is available. Packs 4–5 keep the spec's "absolute hardest" rule.
+The top results were 58, 57 and 55 moves. A re-run after the layer-1 overhang decision (18-tile catalogue from §2.3, new class rule) gave 22 of 30 solvable, with hardest starts of 15–56 moves (15–19: 3, 20–24: 4, 25–29: 5, 30–34: 1, 35–39: 3, 40+: 6). **Pack 5 (30+) is easy to reach. Pack 1 (3–10) is never reached** by step 4 of the spec's generator as written. Proposal (asked in #1): choose the farthest reachable state *whose distance falls inside the pack's band*, breaking ties by trap score. BFS layers are contiguous, so any distance up to the maximum is available. Packs 4–5 keep the spec's "absolute hardest" rule.
 
 ### 1.3 Solver performance needs care
 
-The largest component had about 152k states, and the naive prototype (string keys, `Map` of adjacency lists, occupancy rebuilt per state) took up to 1.7 s. The target is 300 ms in Node and 1 s on a phone. The plan for that:
+The largest component had about 152k states in the first run, and **181,440 states (9!/2, the maximum possible) after the layer-1 overhang change**. The naive prototype (string keys, `Map` of adjacency lists, occupancy rebuilt per state) took up to 2.05 s. The target is 300 ms in Node and 1 s on a phone. The plan for that:
 
 - **Numeric state keys.** There are at most 9 classes plus empty, so a base-10 9-digit number is always below 2³² and fits a `Uint32`. The spec's 9-character string key stays as the public `stateKey()` used in tests and debugging. Both encodings are equivalent.
 - **Visited and distance stored in an open-addressing hash table** on typed arrays, not a JS `Map` of objects.
-- **Flat voxel arrays** (`Int8Array` of dx/dy/layer triples) per compiled piece. A `canSlide` fast path that only checks layer-2 voxels, with layer 1 skipped based on the proof above. The full check stays available behind a debug flag, and a test asserts that both agree.
+- **Flat voxel arrays** (`Int8Array` of dx/dy/layer triples) per compiled piece. A `canSlide` fast path that skips centre-spot voxels, and skips any layer that has no overhang in this level (§1.1). The full check stays available behind a debug flag, and a test asserts that both agree.
 - An **incremental occupancy grid**: clear and stamp one piece per move instead of rebuilding.
 - At runtime, the solver runs in a **Web Worker**. A hint is a BFS from the current state with early exit at the first goal, and the per-level distance cache comes from the spec.
 
@@ -63,9 +65,9 @@ Open the app, tap Play (≤ 2 taps), land on the next unsolved level. Then: read
 
 ### 2.2 The puzzle's "language"
 
-- **Low (layer 1)** includes rocks, reeds, logs and lily pads. These never block. Visually they are squat, wide and grey or brown.
+- **Low (layer 1)** includes the hull, rocks, reeds, logs, jetties and fallen trunks. Low things only ever block other low things. Visually they are squat and wide, in grey, brown or weathered wood. Lily pads are layer 0 and never block.
 - **High (layer 2)** includes pine and willow canopies, leaning branches, and the boat's boom and sail. These block when they would share a spot. Visually they are tall and green or white, and they all sit in the same 1.1–2.2 height band so a canopy and the boom clearly share a height.
-- **Overhang** means a branch, or the boom, pokes 1 spot over a neighbouring tile. This is the source of almost all of the puzzle's depth: the boom blocks vertical slides of neighbouring tiles, and leaning branches block slides past them.
+- **Overhang** means something pokes 1 spot over a neighbouring tile. High overhangs are branches and the boom. Low overhangs are log ends, jetty planks and fallen trunks. Every collision involves an overhang, so overhangs are where the puzzle's depth comes from. The boom blocks vertical slides of neighbouring tiles, leaning branches block tall things sliding past, and low overhangs catch the hull's bow or stern and low rocks.
 - The **blocked-move flash** is the teacher. It always names the exact colliding voxels, and the x-ray toggle lets players check clearances themselves.
 
 ### 2.3 Draft piece catalogue (finalised in #24)
@@ -76,24 +78,25 @@ Voxels are at rotation 0. L1 = layer 1, L2 = layer 2. Overhang coordinates are �
 | --- | --- | --- | --- | --- |
 | `sloop` (boat) | sailboat, bow north | (1,0) (1,1) (1,2) | mast (1,1), boom (−1,1) (0,1) (2,1) (3,1) | the boom blocks neighbours |
 | `open-water` | lily pads | – | – | free tile |
-| `rock-pair` | two rocks | (0,0) (1,0) | – | teaches "low passes" |
-| `reeds-edge` | reed line | (0,0) (0,1) (0,2) | – | low |
-| `log-diag` | floating log | (0,0) (1,1) (2,2) | – | low |
-| `birch-centre` | birch mid-tile | (1,1) | (1,1) | tall but unreachable: a decoy |
+| `rock-pair` | two rocks | (0,0) (1,0) | – | low; teaches "low passes under high" |
+| `reeds-edge` | reed line | (0,0) (0,1) (0,2) | – | low edge, caught by low overhangs |
+| `log-diag` | floating log | (0,0) (1,1) (2,2) | – | low corners |
+| `birch-centre` | birch mid-tile | (1,1) | (1,1) | scenery: the centre can't be hit |
 | `pine-corner` | pine NE | (2,0) | (2,0) | small blocker |
 | `pine-edge` | pine mid-north | (1,0) | (1,0) | blocks the boom's vertical sweep |
-| `pine-pair` | 2 pines | (0,0) (2,0) | (0,0) (2,0) | two corners |
 | `birch-row` | birch wall S | (0,2) (1,2) (2,2) | (0,2) (1,2) (2,2) | wall |
 | `reeds-pine` | reeds + pine | (0,2) (1,2) (2,2) | (2,2) | mixed low and high |
-| `pine-cluster` | pine clump | (0,0) | (0,0) (1,0) (0,1) | corner blob |
-| `pine-ne-lean` | leaning pine | (2,0) | (2,0) (1,0) (3,0) | first overhang |
+| `pine-ne-lean` | leaning pine | (2,0) | (2,0) (1,0) (3,0) | first high overhang |
 | `willow-lean-e` | willow leaning E | (2,1) | (1,1) (2,0) (2,1) (2,2) (3,1) | big lean |
 | `willow-lean-corner` | willow SE | (2,2) | (1,2) (2,1) (2,2) (3,2) (2,3) | double overhang |
 | `willow-arch` | willow W | (0,1) | (0,0) (0,1) (0,2) (−1,1) | wall + lean |
 | `branch-over` | long branch | (0,1) | (0,1) (1,1) (2,1) (3,1) | boom-like bar |
 | `birch-split` | 2 birches leaning out | (0,1) (2,1) | (0,1) (2,1) (−1,1) (3,1) | double overhang |
+| `log-end` | floating log, end poking E | (0,1) (1,1) (2,1) **(3,1)** | – | **low overhang**: catches the hull and low rocks |
+| `jetty-plank` | small jetty, plank over S edge | (1,0) (1,1) (1,2) **(1,3)** | – | **low overhang** under the boom's height |
+| `fallen-pine` | fallen trunk, root plate standing | **(−1,0)** (0,0) (1,0) (2,0) | (2,0) | **low overhang** + a high blocker |
 
-That makes 17 obstacles plus the sloop, inside the spec's 14–18. Pack themes weight these: pack 1 is mostly low tiles with a pine or two, pack 2 is pines, pack 3 is willows and branches, pack 4 is mixed and dense, and pack 5 has no weighting.
+That makes 18 obstacles plus the sloop, the spec's maximum. Compared with the first draft, `pine-pair` and `pine-cluster` were dropped to make room for the 3 low-overhang tiles. `jetty-plank` needs a new visual-only `jetty` prop model, which has been added to SPEC → Data model. Pack themes weight these: pack 1 is mostly low tiles with a pine or two and no obstacle overhangs, pack 2 is pines, pack 3 is willows and branches, pack 4 introduces low overhangs on mixed, dense boards, and pack 5 has no weighting.
 
 ### 2.4 Difficulty ramp
 
@@ -102,7 +105,7 @@ That makes 17 obstacles plus the sloop, inside the spec's 14–18. Pack themes w
 | 1 Still Water | 3–10 (tutorials 1–4 may be 2–5) | farthest state ≤ band max | low tiles ×4, pines ×1, no overhangs |
 | 2 Pine Shore | 8–18 | farthest ≤ band max | pines ×3 |
 | 3 Willow Bend | 14–26 | farthest ≤ band max | lean/overhang ×3 |
-| 4 Reed Maze | 20–35 | hardest | mixed, fewer free tiles |
+| 4 Reed Maze | 20–35 | hardest | low overhangs ×3 (log end, jetty, fallen pine), mixed, fewer free tiles |
 | 5 Storm Lake | 30+ | hardest | none, highest trap score |
 
 Within a pack, levels are sorted by grade: optimal moves plus trap score.
@@ -236,7 +239,7 @@ Rules of the road for whoever implements (human or Claude):
 | **4** | **M2** | **Epic: solver, catalogue, generator** |
 | 22 | M2 | BFS solver (numeric keys, path, distance analysis) |
 | 23 | M2 | Text board printer `npm run show` |
-| 24 | M2 | Piece catalogue v1 (17 obstacles + sloop) |
+| 24 | M2 | Piece catalogue v1 (18 obstacles, ≥ 3 low overhangs, + sloop) |
 | 25 | M2 | Generator CLI: seeded sampling, rejection, solve |
 | 26 | M2 | Generator: start selection, grading, dedupe, output |
 | 27 | M2 | `validate-levels` script + CI step |
@@ -298,7 +301,7 @@ Everything in M4 except tutorials and perf can run in parallel once #31 lands. M
 
 | Risk | Mitigation |
 | --- | --- |
-| Solver too slow on phones (about 150k states) | Numeric keys, typed-array hash, layer-2 fast path, Web Worker, early-exit BFS for hints, benchmarks in CI (#21, #22) |
+| Solver too slow on phones (up to 181k states) | Numeric keys, typed-array hash, layer-2 fast path, Web Worker, early-exit BFS for hints, benchmarks in CI (#21, #22) |
 | Packs 1–3 can't hit their bands | Band-targeted start selection (#26, decision in #1) |
 | Players misread heights | Visual footprint = collision footprint, x-ray, voxel flash, playtests (#32, #39, #38) |
 | Bundle over 450 kB gzip | Import only the three.js pieces we use, no UI framework, size check in CI (#48) |
