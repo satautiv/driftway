@@ -5,6 +5,7 @@ A 3D sliding-tile puzzle (a sailboat escaping a forest lake) for web (GitHub Pag
 - **Spec (required behaviour):** [`docs/SPEC.md`](docs/SPEC.md). The Core rules and Engine sections are binding. Art and feel are direction.
 - **Plan, architecture, task map:** [`docs/PLAN.md`](docs/PLAN.md)
 - **Progress log:** [`docs/PROGRESS.md`](docs/PROGRESS.md), updated at the end of every milestone.
+- **Live web build:** https://satautiv.github.io/driftway/ (deployed from `main` by `.github/workflows/ci.yml` once CI is green)
 - **Tasks:** GitHub issues. Epics #2–#9 = milestones M0–M7, with tasks as sub-issues. Open questions: #1.
 
 ## Working rules
@@ -45,13 +46,17 @@ Every task should be finishable by a fresh session that has only this repo and t
 
 ## Commands
 
-These are available once M0/M2 land; keep this list current.
+`gen`, `show` and `validate-levels` are placeholders until M2; the rest work now. Keep this list current.
 
 ```bash
 npm run dev               # Vite dev server
 npm test                  # Vitest (engine, solver, all levels)
-npm run lint              # ESLint + boundary rules
-npm run typecheck         # tsc for app + engine (engine has no DOM lib)
+npm run test:watch        # Vitest in watch mode
+npm run coverage          # Vitest with v8 coverage report (no threshold yet)
+npm run bench             # Vitest benchmarks (tests/**/*.bench.ts)
+npm run lint              # ESLint + boundary rules + Prettier check
+npm run format            # Prettier write + ESLint --fix
+npm run typecheck         # tsc for app, engine (no DOM), gen (Node) and tooling
 npm run gen -- --pack p2 --count 25 --seed 42   # generate a level pack
 npm run show -- p1-07     # print a level as ASCII (add --solve for the solution)
 npm run validate-levels   # schema + start collisions + solvable + optimal matches
