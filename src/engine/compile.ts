@@ -26,7 +26,7 @@ export interface CompiledPiece {
   /** The same voxels as `dx, dy, layer` triples. Treat as read-only. */
   readonly flat: Int8Array;
   /**
-   * Fast-path triples: `flat` minus centre-spot voxels and minus every layer that has
+   * Fast-path triples: `flat` minus layer 0, centre-spot voxels and every layer that has
    * no overhang anywhere in this level. Those voxels can never collide. Treat as read-only.
    */
   readonly fast: Int8Array;
@@ -158,7 +158,9 @@ export function compileLevel(
       kind: r.type.kind,
       voxels: r.voxels,
       flat: toFlat(r.voxels),
-      fast: toFlat(r.voxels.filter((v) => live(v.layer) && !isCentre(v.dx, v.dy))),
+      fast: toFlat(
+        r.voxels.filter((v) => v.layer !== 0 && live(v.layer) && !isCentre(v.dx, v.dy)),
+      ),
       classId: classIds[index] ?? 0,
     } satisfies CompiledPiece),
   );

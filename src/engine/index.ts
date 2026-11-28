@@ -6,3 +6,5 @@ export * from './load';
 export * from './rotate';
 export * from './compile';
 export * from './keys';
+export * from './occupancy';
+export * from './collision';
