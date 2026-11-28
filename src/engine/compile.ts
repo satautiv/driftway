@@ -158,9 +158,7 @@ export function compileLevel(
       kind: r.type.kind,
       voxels: r.voxels,
       flat: toFlat(r.voxels),
-      fast: toFlat(
-        r.voxels.filter((v) => v.layer !== 0 && live(v.layer) && !isCentre(v.dx, v.dy)),
-      ),
+      fast: toFlat(r.voxels.filter((v) => v.layer !== 0 && live(v.layer) && !isCentre(v.dx, v.dy))),
       classId: classIds[index] ?? 0,
     } satisfies CompiledPiece),
   );

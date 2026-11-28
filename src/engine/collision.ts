@@ -45,7 +45,12 @@ export function slideOnGrid(
       if (!inGrid(x, y)) continue;
       const v = grid[spotIndex(x, y, layer)] ?? 0;
       if (v !== 0 && v !== self) {
-        return { ok: false, k: k as 1 | 2 | 3, voxel: { x, y, layer: layer as Layer }, otherPiece: v - 1 };
+        return {
+          ok: false,
+          k: k as 1 | 2 | 3,
+          voxel: { x, y, layer: layer as Layer },
+          otherPiece: v - 1,
+        };
       }
     }
   }
