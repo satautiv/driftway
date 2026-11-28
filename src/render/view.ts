@@ -23,7 +23,7 @@ export const TIMING = {
   slide: 140,
   bumpOut: 90,
   bumpBack: 130,
-  flash: 520,
+  flash: 650,
   exit: 900,
   fade: 60,
 } as const;
@@ -40,6 +40,8 @@ export class ThreeBoardView implements BoardView {
   private readonly fx = new THREE.Group();
   private hint: { mesh: THREE.Object3D; tile: THREE.Object3D; since: number } | null = null;
   private fpsEl: HTMLElement | null = null;
+  private hintBase = { x: 0, z: 0 };
+  private hintDir = { x: 0, z: 0 };
   reducedMotion: boolean;
 
   constructor(container: HTMLElement, opts: ViewOptions = {}) {
@@ -200,7 +202,7 @@ export class ThreeBoardView implements BoardView {
     if (!tile) return;
     const d = DIR_WORLD[hint.dir];
     const arrow = new THREE.Mesh(
-      arrowGeometry(1.3, 1.4),
+      arrowGeometry(1.7, 1.9),
       new THREE.MeshBasicMaterial({
         color: COLORS.hint,
         side: THREE.DoubleSide,
@@ -212,10 +214,14 @@ export class ThreeBoardView implements BoardView {
     arrow.rotation.x = -Math.PI / 2;
     arrow.rotation.z = Math.atan2(-d.z, d.x) - Math.PI / 2;
     const w = cellToWorld(hint.cell);
-    arrow.position.set(w.x + d.x * 1.5, 2.7, w.z + d.z * 1.5);
+    // Flat on the hinted tile, drawn over everything, so perspective can't move it onto
+    // a neighbour.
+    arrow.position.set(w.x + d.x * 0.35, 0.12, w.z + d.z * 0.35);
     arrow.name = 'hint-arrow';
     this.fx.add(arrow);
     this.hint = { mesh: arrow, tile, since: -1 };
+    this.hintBase = { x: w.x, z: w.z };
+    this.hintDir = d;
     this.stage.requestRender();
   }
 
@@ -362,7 +368,9 @@ export class ThreeBoardView implements BoardView {
       const t = (now - this.hint.since) / 1000;
       const s = 1 + 0.04 * Math.sin(t * Math.PI * 3);
       this.hint.tile.scale.set(s, 1, s);
-      this.hint.mesh.position.y = 2.7 + 0.18 * Math.sin(t * Math.PI * 3);
+      const m = 0.3 + 0.12 * Math.sin(t * Math.PI * 3);
+      this.hint.mesh.position.x = this.hintBase.x + this.hintDir.x * m;
+      this.hint.mesh.position.z = this.hintBase.z + this.hintDir.z * m;
       return !this.reducedMotion;
     }
     return !!this.fpsEl;

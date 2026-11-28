@@ -15,11 +15,19 @@ export interface AppFlags {
   test: boolean;
   /** `?level=p1-05`: open that level directly. */
   level: string | null;
+  /** `?anim=10`: play animations 10× slower (for checking frames by eye). */
+  anim: number;
 }
 
 export function readFlags(search: string): AppFlags {
   const q = new URLSearchParams(search);
-  return { debug: q.has('debug'), test: q.has('test'), level: q.get('level') };
+  const anim = Number(q.get('anim') ?? '1');
+  return {
+    debug: q.has('debug'),
+    test: q.has('test'),
+    level: q.get('level'),
+    anim: Number.isFinite(anim) && anim > 0 ? anim : 1,
+  };
 }
 
 declare global {
@@ -39,7 +47,7 @@ export function startApp(root: HTMLElement, flags: AppFlags): void {
   const view = new ThreeBoardView(boardEl, {
     debug: flags.debug,
     reducedMotion: reduced,
-    timeScale: flags.test ? 0.1 : 1,
+    timeScale: (flags.test ? 0.1 : 1) * flags.anim,
   });
 
   let hints: HintSource;

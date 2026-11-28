@@ -120,3 +120,18 @@ test('pack 1 start to finish: every level through Next', async ({ page, isMobile
   await page.getByTestId('btn-back').click();
   await expect(page.getByTestId('screen-levels')).toBeVisible();
 });
+
+test('a hint comes from the solver worker and caps the solve at 2 stars', async ({ page }) => {
+  await openLevel(page, 'p1-05');
+  await page.keyboard.press('h');
+  // `hinted` turns on only once the worker has answered (production worker bundling).
+  await page.waitForFunction(() => window.__driftway?.snapshot().hinted === true);
+  await expect(page.getByTestId('btn-hint')).toHaveClass(/used/);
+  const solution = await page.evaluate(() => window.__driftway?.solution('p1-05') ?? []);
+  for (const move of solution) {
+    await page.keyboard.press(move.kind === 'exit' ? 'Enter' : ARROW[move.dir]);
+    await waitIdle(page);
+  }
+  await expect(page.getByTestId('complete-dialog')).toBeVisible();
+  await expect(page.getByTestId('complete-stars')).toHaveAttribute('data-stars', '2');
+});
