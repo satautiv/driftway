@@ -8,3 +8,5 @@ export * from './compile';
 export * from './keys';
 export * from './occupancy';
 export * from './collision';
+export * from './moves';
+export * from './score';
