@@ -24,4 +24,27 @@ One entry per milestone: what was done, what's still open, links to issues and P
 - Vytautas enabled Pages (Source = GitHub Actions). CI run 5 (attempt 2) and run 8 (attempt 2, `main` @ 9408223) deployed successfully, so the blank page is live at https://satautiv.github.io/driftway/. #14, #15 and epic #2 are closed.
 - Leftover branches `claude/ci-red-check` and `claude/m0-setup` can't be deleted from a cloud session (the git proxy only lets a session push its own branch). The fix is GitHub's "Automatically delete head branches" setting, or deleting them in the GitHub UI.
 
-Next: M1, engine (#3).
+## M1, engine: 2026-11-28 ✅ done
+
+- PR #74 (merged): #16 types, zod/mini schemas and loaders; #17 rotation, `compileLevel`, piece classes, state keys; #18 occupancy grid and swept `canSlide` with collision info.
+- PR #75 (merged): #19 moves, exit check and stars; #20 level and catalogue validators; #21 property tests (10k runs each) and the `canSlide` benchmark.
+- `src/engine` is pure TypeScript: `types`, `schema`, `load`, `errors`, `rotate`, `compile`, `keys`, `occupancy`, `collision`, `moves`, `score`, `validate`, all exported from `index.ts`. It type-checks under `tsconfig.engine.json` (no DOM lib, no ambient types), and zod is its only dependency.
+- Every engine test in SPEC → Testing except the solver tests passes in CI on `main` (112 tests):
+  - rotation
+  - the hand-built collision boards (boom, low overhangs, board edge, margin, sweep at k = 1 and 2)
+  - the "what can collide" property
+  - reversibility
+  - interchangeable-piece keys
+  - fast path == full check
+  - sound classes
+  - no static collisions
+- The property tests take about 4 s. A deliberate fast-path bug was caught by 2 properties.
+- `canSlide` costs about 1.2 µs in CI and 0.6 µs in plain Node, against a 2 µs target. The fast path with a prebuilt grid costs 0.3 µs. The benchmark baseline and every M1 engine decision are in PLAN §3.10. CI now runs `npm run bench`, reported only.
+- No Core rules changed and no new questions for #1.
+- Open for M2:
+  - Tests use the PLAN §2.3 draft catalogue (`tests/helpers/catalogue.ts`) until #24 ships `src/data/pieces.json`.
+  - `validateCatalogue`'s "exactly 1 boat type" needs relaxing when a second boat type arrives.
+  - The solver should call `slideOnGrid` with an incremental grid (PLAN §1.3).
+- One slip: a commit in #74 was pushed with a Prettier warning that the local check missed (CI caught it, and the next commit fixed it). Checks are now run by exit code, not by grepping their output.
+
+Next: M2 (#4), starting with the solver and the piece catalogue.
