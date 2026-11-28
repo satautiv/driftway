@@ -3,3 +3,6 @@
 export * from './types';
 export * from './schema';
 export * from './load';
+export * from './rotate';
+export * from './compile';
+export * from './keys';

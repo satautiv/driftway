@@ -1,6 +1,7 @@
 // Draft catalogue from PLAN §2.3, used as a test fixture until #24 ships src/data/pieces.json.
 // Voxel shorthand: "dx,dy,layer" triples separated by spaces.
-import type { PieceType, Voxel } from '../../src/engine/types';
+import { loadLevel } from '../../src/engine/load';
+import type { Level, PieceType, Voxel } from '../../src/engine/types';
 
 export function vox(spec: string): Voxel[] {
   const s = spec.trim();
@@ -72,3 +73,8 @@ export const SPEC_LEVEL = {
   optimal: 14,
   seed: 99173,
 };
+
+/** SPEC_LEVEL parsed, with the draft catalogue. */
+export function loadSpecLevel(): { level: Level; catalogue: PieceType[] } {
+  return { level: loadLevel(structuredClone(SPEC_LEVEL)), catalogue: DRAFT_CATALOGUE };
+}
