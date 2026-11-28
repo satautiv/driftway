@@ -28,6 +28,8 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
+      # Reported only: a slow run never fails CI (#21). Baseline in docs/PLAN.md §3.10.
+      - run: npm run bench
       - run: npm run validate-levels
 
       # Built with the GitHub Pages base path, so the deploy ships exactly this build.

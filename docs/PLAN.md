@@ -222,6 +222,31 @@ Picked by Claude under delegation, each with its reason:
 - **Deploy is a job inside `ci.yml`**, not a separate `pages.yml`: it `needs` every check job, runs only on pushes to `main`, and deploys the exact `dist/` that CI built with `VITE_BASE=/<repo>/`. One file, and a red CI can't deploy.
 - **`404.html`** is a copy of `index.html`, written by a small Vite plugin, so `npm run build` output is identical locally and in CI.
 
+### 3.10 Engine decisions (M1)
+
+Picked by Claude under delegation, each with its reason:
+
+- **zod 4 through `zod/mini`**: the engine ships in the web bundle, and mini is a fraction of the classic API's size. `load.ts` formats errors itself (`level p1-07: pieces[3].cell: …`).
+- **A pack file is a plain JSON array of levels**: it's the simplest format, and each level already carries its `pack`.
+- **`canSlide` treats the moving piece's own grid entries as free** instead of clearing and restoring them. The result is the same as SPEC's, it never writes to the grid, and a caller can pass a prebuilt grid (`opts.grid`). `slideOnGrid` is the core the solver will call.
+- **Layer 0 is never stamped or checked**, and the fast path also drops it. SPEC says layer 0 never collides, so invalid data can't create a phantom layer-0 hit.
+- **The fast path equals the full check only for real moves** (into the empty cell, or the exit). Skipped centre voxels could hit something in a slide into an occupied cell, but no move does that. The property test checks exactly the candidate moves.
+- **State keys:** `B` = boat, `a`… = obstacle classes numbered by first appearance, `.` = empty. `keyNum` uses digit = class + 1 and 0 = empty, so it's always < 10⁹. The string is readable in test failures, and the number is the solver's key.
+- **`CompiledLevel` is `Object.freeze`d**, except its typed arrays (`flat`, `fast`, `start`), which JS can't freeze. They are read-only by convention, `apply` always copies, and a test checks the start state is untouched.
+- **`validateCatalogue` requires exactly 1 boat type** (issue #20). Relax it when a second boat type (canoe, schooner) is added.
+- **`tryMove` returns `collision: null`** for a move that isn't a candidate at all, so the UI can tell "nothing to slide" from "blocked" (bump).
+- **Test fixtures:** `tests/helpers/catalogue.ts` holds the §2.3 draft catalogue plus 2 corner-overhang test pieces until #24 ships `src/data/pieces.json`. `tests/helpers/board.ts` is the board DSL. The random-layout generator swaps any piece that would collide at the start for open water instead of filtering, so 10k runs need no rejection sampling.
+- **`canSlide` benchmark baseline** (#21, 579 random candidate slides, Node 22, cloud container):
+
+| Call | Plain Node (tsx) | `npm run bench` (Vitest) |
+| --- | --- | --- |
+| `canSlide`, builds the grid | 0.62 µs | 1.00 µs |
+| `slideOnGrid`, fast path, prebuilt grid | 0.33 µs | 0.76 µs |
+| `slideOnGrid`, full check, prebuilt grid | 0.41 µs | 0.84 µs |
+| `legalMoves`, per state | 1.55 µs | 3.13 µs |
+
+  The SPEC target is < 2 µs, so both columns meet it. Vitest's numbers run higher because its module runner wraps exports in getters (it prints a warning about this). The property tests take about 4 s locally against a 10 s budget.
+
 ## 4. Implementation plan (issues)
 
 Rules of the road for whoever implements (human or Claude):

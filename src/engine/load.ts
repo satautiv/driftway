@@ -1,11 +1,11 @@
 // Parse raw JSON into typed catalogue/level data, or throw a readable error.
 import * as z from 'zod/mini';
+import { DataError } from './errors';
 import { LevelSchema, PieceTypeSchema } from './schema';
+import { validateCatalogue } from './validate';
 import type { Level, PieceType } from './types';
 
-export class DataError extends Error {
-  override name = 'DataError';
-}
+export { DataError };
 
 /** `pieces[3].rot` style path. */
 export function formatPath(path: readonly PropertyKey[]): string {
@@ -28,7 +28,10 @@ function idOf(raw: unknown, index: number): string {
   return `#${String(index)}`;
 }
 
-/** Parse `src/data/pieces.json`. Throws `DataError` naming the piece and path. */
+/**
+ * Parse `src/data/pieces.json` and run `validateCatalogue`. Throws `DataError` naming the
+ * piece and path.
+ */
 export function loadCatalogue(json: unknown): PieceType[] {
   if (!Array.isArray(json)) throw new DataError('catalogue: expected an array of piece types');
   const out: PieceType[] = [];
@@ -37,6 +40,10 @@ export function loadCatalogue(json: unknown): PieceType[] {
     if (!r.success) throw new DataError(`piece ${idOf(raw, i)}: ${describe(r.error)}`);
     out.push(r.data as PieceType);
   });
+  const errors = validateCatalogue(out);
+  if (errors.length > 0) {
+    throw new DataError(`catalogue: ${errors.map((e) => e.message).join('; ')}`);
+  }
   return out;
 }
 

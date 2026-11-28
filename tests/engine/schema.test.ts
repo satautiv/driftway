@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SchemaMatchesSpec } from '../../src/engine/schema';
 import { DataError, loadCatalogue, loadLevel, loadPack } from '../../src/engine/load';
-import { DRAFT_CATALOGUE, SPEC_LEVEL } from '../helpers/catalogue';
+import { byId, DRAFT_CATALOGUE, SPEC_LEVEL } from '../helpers/catalogue';
 
 // Verbatim from SPEC → Data model.
 const SPEC_PIECE = {
@@ -27,8 +27,10 @@ describe('loadCatalogue', () => {
   });
 
   it('parses the SPEC example piece', () => {
-    const [p] = loadCatalogue([SPEC_PIECE]);
+    // A catalogue needs its one boat type too (validateCatalogue runs on load).
+    const [, p] = loadCatalogue([byId('sloop'), SPEC_PIECE]);
     expect(p).toEqual(SPEC_PIECE);
+    expect(() => loadCatalogue([SPEC_PIECE])).toThrow(/exactly 1 boat type/);
   });
 
   it('parses the whole draft catalogue', () => {
