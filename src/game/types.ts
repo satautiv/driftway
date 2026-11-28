@@ -129,3 +129,28 @@ export interface Intents {
   hint(): void;
   toggleXray(): void;
 }
+
+/** One level on the level-select screen. */
+export interface LevelSummary {
+  id: string;
+  /** 1-based position in the pack. */
+  number: number;
+  optimal: number;
+  best: number | null;
+  stars: 0 | 1 | 2 | 3;
+}
+
+export interface PackSummary {
+  id: string;
+  name: string;
+  levels: LevelSummary[];
+}
+
+/** Everything the UI may ask of the app: the in-level intents plus navigation. */
+export interface AppIntents extends Intents {
+  packs(): PackSummary[];
+  /** Load a level and show it on the board. */
+  play(levelId: string): void;
+  /** The level after `levelId` in pack order, or null after the last one. */
+  nextLevel(levelId: string): string | null;
+}

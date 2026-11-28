@@ -1,5 +1,5 @@
-// Entry point. The game controller (src/game) is wired up here from M3 on.
+// Entry point: wires the game controller, the three.js view and the DOM UI (src/game/app.ts).
+import { readFlags, startApp } from './game/app';
+
 const app = document.querySelector<HTMLDivElement>('#app');
-if (app) {
-  app.dataset.ready = 'true';
-}
+if (app) startApp(app, readFlags(window.location.search));
