@@ -10,3 +10,5 @@ export * from './occupancy';
 export * from './collision';
 export * from './moves';
 export * from './score';
+export * from './errors';
+export * from './validate';

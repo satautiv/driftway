@@ -1,6 +1,6 @@
 // Level + catalogue → an immutable CompiledLevel that the rest of the engine runs on.
 // PLAN §1.3: flat Int8Array voxels plus a fast-path subset; SPEC class rules for keys.
-import { DataError } from './load';
+import { DataError } from './errors';
 import { isCentre, isOverhang, rotateVoxels } from './rotate';
 import type { BoardState, Dir, Layer, Level, PieceType, Rotation, Side, Voxel } from './types';
 
