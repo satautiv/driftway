@@ -13,7 +13,7 @@ const BROWSER_ONLY = ['./src/render', './src/ui', './src/platform', './src/game'
 const ENGINE_PACKAGES_REGEX = '^(?!zod(?:/|$))[^./]';
 
 export default tseslint.config(
-  { ignores: ['dist/', 'coverage/', 'android/', 'node_modules/', 'playwright-report/'] },
+  { ignores: ['dist/', 'coverage/', 'android/', 'node_modules/', 'playwright-report/', 'test-results/'] },
 
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,

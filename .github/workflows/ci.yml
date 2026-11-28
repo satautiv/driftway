@@ -50,12 +50,33 @@ jobs:
         with:
           path: dist/
 
+  # Plays the exact build that deploys (the dist artifact from `check`), served by
+  # `vite preview` under the same Pages base path (#37).
   e2e:
     name: Playwright smoke test
     needs: check
     runs-on: ubuntu-latest
+    env:
+      VITE_BASE: /${{ github.event.repository.name }}/
     steps:
-      - run: echo "Placeholder until the Playwright smoke test lands (#37)."
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - run: npm ci
+
+      - uses: actions/download-artifact@v7
+        with:
+          name: dist
+          path: dist/
+
+      - run: npx playwright install --with-deps chromium
+
+      # Traces off; re-run locally with --trace on to debug a failure.
+      - run: npm run e2e -- --trace off
 
   bundle-size:
     name: Bundle size

@@ -26,8 +26,12 @@ export function readFlags(search: string): AppFlags {
 export interface TestHooks {
   snapshot(): GameSnapshot;
   board(): number[];
-  /** Screen position (CSS px) of a cell centre. */
+  /** A visible screen point (CSS px) on a cell's tile, for taps. */
   cellScreen(cell: number): { x: number; y: number };
+  /** The boat's cell, the exit direction, and a board direction's unit vector on screen. */
+  boatCell(): number;
+  gateDir(): Dir;
+  screenDir(cell: number, dir: Dir): { x: number; y: number };
   /** Optimal solution from the start, as moves. */
   solution(levelId: string): ({ kind: 'slide'; cell: number; dir: Dir } | { kind: 'exit' })[];
 }
@@ -167,7 +171,17 @@ export function startApp(root: HTMLElement, flags: AppFlags): void {
     window.__driftway = Object.freeze({
       snapshot: () => game.snapshot(),
       board: () => Array.from(game.board()),
-      cellScreen: (cell: number) => view.cellScreen(cell),
+      cellScreen: (cell: number) => view.visiblePoint(cell),
+      boatCell: () => {
+        const cl = compiledLevel(game.snapshot().levelId);
+        return cl ? game.board().indexOf(cl.boat) : -1;
+      },
+      gateDir: () => compiledLevel(game.snapshot().levelId)?.gateDir ?? 'N',
+      screenDir: (cell: number, dir: Dir) => {
+        const v = view.screenDirs(cell)[dir];
+        const len = Math.hypot(v.x, v.y) || 1;
+        return { x: v.x / len, y: v.y / len };
+      },
       solution: (id: string) => {
         const cl = compiledLevel(id);
         if (!cl) return [];

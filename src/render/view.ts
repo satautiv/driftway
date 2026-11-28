@@ -279,6 +279,24 @@ export class ThreeBoardView implements BoardView {
     return { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
   }
 
+  /**
+   * A screen point (CSS px) that picks `cell`: the cell centre if nothing covers it, otherwise
+   * the first visible spot of that tile. For tests and the tutorial hand (#46).
+   */
+  visiblePoint(cell: number): { x: number; y: number } {
+    const c = cellToWorld(cell);
+    const r = this.stage.renderer.domElement.getBoundingClientRect();
+    const offsets = [0, -0.6, 0.6, -1.2, 1.2];
+    for (const dz of offsets) {
+      for (const dx of offsets) {
+        const v = new THREE.Vector3(c.x + dx, 0.05, c.z + dz).project(this.rig.camera);
+        const p = { x: r.left + ((v.x + 1) / 2) * r.width, y: r.top + ((1 - v.y) / 2) * r.height };
+        if (this.pickCell(p.x, p.y) === cell) return p;
+      }
+    }
+    return this.cellScreen(cell);
+  }
+
   // ── Internals ────────────────────────────────────────────────────────────
 
   /** Red boxes on the exact colliding voxels: the mover's (moving with it) and the other piece's. */

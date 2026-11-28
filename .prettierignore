@@ -3,3 +3,5 @@ coverage/
 android/
 package-lock.json
 docs/
+playwright-report/
+test-results/

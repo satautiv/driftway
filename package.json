@@ -22,7 +22,8 @@
     "bench": "vitest bench --run --silent=false",
     "perf": "tsx tests/perf/solver.ts",
     "measure": "tsx src/gen/cli/measure.ts",
-    "report": "tsx src/gen/cli/report.ts"
+    "report": "tsx src/gen/cli/report.ts",
+    "e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
