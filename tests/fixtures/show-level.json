@@ -1,0 +1,17 @@
+{
+  "id": "fixture-01",
+  "pack": "test",
+  "pieces": [
+    { "type": "sloop", "rot": 0, "cell": 5 },
+    { "type": "pine-ne-lean", "rot": 90, "cell": 0 },
+    { "type": "log-end", "rot": 0, "cell": 2 },
+    { "type": "rock-pair", "rot": 0, "cell": 1 },
+    { "type": "reeds-edge", "rot": 180, "cell": 3 },
+    { "type": "birch-centre", "rot": 0, "cell": 4 },
+    { "type": "jetty-plank", "rot": 0, "cell": 6 },
+    { "type": "open-water", "rot": 0, "cell": 7 }
+  ],
+  "gate": { "side": "S", "index": 2 },
+  "optimal": 1,
+  "seed": 7
+}
