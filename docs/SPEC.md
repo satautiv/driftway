@@ -322,9 +322,10 @@ The flow is short: open the app, tap Play, and you're on the next unsolved level
 
 ### Hints, undo and restart
 
-- Undo and restart are free and unlimited. Undo does not reduce the move count, since the counter shows moves made.
+- Undo and restart are free and unlimited. **Undo takes the move back off the counter**, so the counter always shows the length of the current path from the start (= the depth of the undo stack). Restart resets it to 0. Stars still mean "you found a shortest path", and a player who explores with undo doesn't have to restart and replay to earn 3 stars.
 - Hints: the player starts with 3. One more comes from each rewarded ad (Android) or every 24 hours (web and Android). A hint shows the next optimal move from the current position.
-- Using a hint caps that solve at 2 stars, so 3 stars always means solved without help.
+- Free daily hints are only given while the player has fewer than 3, so a week away still means coming back to 3. Hints from rewarded ads have no cap.
+- Using a hint caps that solve at 2 stars, so 3 stars always means solved without help. Each level keeps its best stars and best move count across all attempts, so a later solve without hints can still earn 3 stars.
 
 ### Save data
 
@@ -339,7 +340,7 @@ interface SaveV1 {
 }
 ```
 
-- Save after every completed level and every settings change, never mid-level. Validate with zod on load. If the data is broken, keep a backup copy and start fresh instead of crashing.
+- Save after every completed level and every settings change, never mid-level. One exception: when a hint is spent, the hint fields (`hints`, `lastFreeHintAt`) are saved immediately, so reloading can't refund it. Validate with zod on load. If the data is broken, keep a backup copy and start fresh instead of crashing.
 - Add a `migrate()` step from the start so a future `SaveV2` can upgrade old saves.
 
 ## Monetization and platform

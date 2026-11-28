@@ -53,7 +53,7 @@ The spec defines trap as "dead ends or farther from the goal than the start". If
 
 ### 1.5 Naming conflict
 
-The **repository is called `asteroid-escape`**, and the spec's own originality rules forbid that name in code and marketing. The GitHub Pages URL would also carry it. Rename the repo (for example to `driftway`) **before the first Pages deploy**. Task #15 covers this as an owner action. The Vite `base` comes from an env var, so a rename is a one-line change.
+The repository was first called `asteroid-escape`, which the spec's own originality rules forbid in code and marketing, and the GitHub Pages URL would have carried it. **Done:** Vytautas renamed it to `driftway` on 2026-11-28 (#15). The Vite `base` still comes from an env var, so any future rename is a one-line change.
 
 ---
 
@@ -121,7 +121,7 @@ These are produced by the generator with **constraint predicates** (`--require t
 
 ### 2.6 Scoring, hints, progression
 
-These follow the spec: stars at ≤ optimal, ≤ ⌈1.5·optimal⌉, otherwise 1; undo and restart are free; hints are capped at 2 stars; a pack unlocks at 60% of the previous pack's stars. The open points about hint accrual, the "hinted" flag and how undo counts toward stars are in #1.
+These follow the spec: stars at ≤ optimal, ≤ ⌈1.5·optimal⌉, otherwise 1; undo and restart are free; hints are capped at 2 stars; a pack unlocks at 60% of the previous pack's stars. Decided by Vytautas (#1 items 7–9, now in SPEC): **undo takes the move back off the counter**, so the counter is the current path length and Restart resets it. Free daily hints only top up to 3, while rewarded hints have no cap. Each level keeps its best stars and best move count across all attempts.
 
 ### 2.7 Input decisions (confirm in #1)
 
