@@ -6,7 +6,7 @@ import { GameController } from './controller';
 import { WorkerHints } from './hintWorkerClient';
 import { LocalHints, type HintSource } from './hints';
 import { allLevels, catalogue, compiledLevel, levelById, PACK_NAMES, packs } from './levels';
-import type { AppIntents, Dir, GameSnapshot, PackSummary } from './types';
+import type { AppIntents, Dir, PackSummary, TestHooks } from './types';
 
 export interface AppFlags {
   /** `?debug`: voxel overlay, spot grid, fps readout. */
@@ -20,20 +20,6 @@ export interface AppFlags {
 export function readFlags(search: string): AppFlags {
   const q = new URLSearchParams(search);
   return { debug: q.has('debug'), test: q.has('test'), level: q.get('level') };
-}
-
-/** Read-only hooks for the Playwright smoke test (`?test` only). */
-export interface TestHooks {
-  snapshot(): GameSnapshot;
-  board(): number[];
-  /** A visible screen point (CSS px) on a cell's tile, for taps. */
-  cellScreen(cell: number): { x: number; y: number };
-  /** The boat's cell, the exit direction, and a board direction's unit vector on screen. */
-  boatCell(): number;
-  gateDir(): Dir;
-  screenDir(cell: number, dir: Dir): { x: number; y: number };
-  /** Optimal solution from the start, as moves. */
-  solution(levelId: string): ({ kind: 'slide'; cell: number; dir: Dir } | { kind: 'exit' })[];
 }
 
 declare global {

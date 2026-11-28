@@ -1,5 +1,5 @@
-// The ?test hooks the app exposes (src/game/app.ts → TestHooks).
-import type { TestHooks } from '../src/game/app';
+// The ?test hooks the app exposes (src/game/types.ts → TestHooks).
+import type { TestHooks } from '../src/game/types';
 
 declare global {
   interface Window {

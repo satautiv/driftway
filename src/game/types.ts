@@ -154,3 +154,17 @@ export interface AppIntents extends Intents {
   /** The level after `levelId` in pack order, or null after the last one. */
   nextLevel(levelId: string): string | null;
 }
+
+/** Read-only hooks for the Playwright smoke test (`?test` only). */
+export interface TestHooks {
+  snapshot(): GameSnapshot;
+  board(): number[];
+  /** A visible screen point (CSS px) on a cell's tile, for taps. */
+  cellScreen(cell: number): { x: number; y: number };
+  /** The boat's cell, the exit direction, and a board direction's unit vector on screen. */
+  boatCell(): number;
+  gateDir(): Dir;
+  screenDir(cell: number, dir: Dir): { x: number; y: number };
+  /** Optimal solution from the start, as moves. */
+  solution(levelId: string): ({ kind: 'slide'; cell: number; dir: Dir } | { kind: 'exit' })[];
+}
