@@ -28,6 +28,11 @@ A 3D sliding-tile puzzle (a sailboat escaping a forest lake) for web (GitHub Pag
 - Commit messages are imperative, with a subject of ≤ 72 chars, and reference the issue (`Refs #N`). Use `Closes #N` on the final commit of an issue, so it closes when the branch reaches `main`.
 - Never commit secrets, keystores, `.env` files or real ad IDs. Never force-push or rewrite pushed history.
 - Before each commit, run `npm run lint && npm run typecheck && npm test` (once M0 exists). Don't push red commits.
+- **Merging to `main` is Claude's job** (standing permission from Vytautas). When an issue, or a coherent group of issues, is done:
+  - open a PR from the working branch to `main`, list what it closes (`Closes #N`), and wait for CI to be green
+  - merge it with a **merge commit**, not squash or rebase, so the working branch stays compatible for the next PR
+  - never merge with red or pending CI, and never merge a branch that isn't Claude's own work
+- After a merge, check that the Pages deploy succeeded (once #14 exists).
 
 ## Session handoff (context management)
 
