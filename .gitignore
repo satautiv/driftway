@@ -1,0 +1,11 @@
+node_modules/
+dist/
+coverage/
+*.local
+.env
+.env.*
+*.keystore
+*.jks
+playwright-report/
+test-results/
+.DS_Store

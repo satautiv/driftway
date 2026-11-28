@@ -1,0 +1,10 @@
+{
+  // App (browser) code: everything in src/ except the Node-only generator.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"]
+  },
+  "include": ["src/**/*.ts", "src/**/*.json"],
+  "exclude": ["src/gen/**"]
+}
