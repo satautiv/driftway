@@ -16,15 +16,15 @@ Driftway is a single-player 3D sliding-tile puzzle for web and Android. A small 
 
 ## Originality and legal notes
 
-The inspiration is SmartGames' *Asteroid Escape*, a physical 3D sliding puzzle. Game mechanics generally can't be protected by copyright. What a company *can* own is the name, logo, artwork, rulebook text, piece designs, the specific challenge layouts in its booklet, and in some cases a patent or registered design. This is not legal advice. Talk to an IP lawyer before a paid or ad-funded launch.
+Driftway is an original sliding-tile puzzle. Its theme, collision model, levels, art, sound and text are all our own. This is not legal advice. Talk to an IP lawyer before a paid or ad-funded launch.
 
 Rules for Claude Code and for the project:
 
-- **Own theme, own art.** Use a lake, a sailboat, trees and rocks. No space, spaceship, asteroids or stars. All 3D models are built from primitives in code or are original assets.
-- **Own collision model.** Use the layer/voxel rules in this spec. Don't try to measure or copy the real pieces' shapes.
-- **Own levels.** Every level comes from this project's generator (Engine section). Never transcribe the booklet's 60 challenges, not even "for testing".
-- **No borrowed names.** Never use "SmartGames", "Asteroid Escape" or similar in the app name, store listing, keywords, code or marketing. Don't say "like Asteroid Escape" either.
-- **Before launch:** search [Espacenet](https://worldwide.espacenet.com/) for SmartGames patents and registered designs on sliding puzzles with 3D obstacles. A quick web search found none, but that isn't a real clearance search. Also check the app name for trademarks.
+- **Own theme, own art.** Use a lake, a sailboat, trees and rocks. All 3D models are built from primitives in code or are original assets.
+- **Own collision model.** Use the layer/voxel rules in this spec, and nothing measured or copied from any physical puzzle.
+- **Own levels.** Every level comes from this project's generator (Engine section). Never transcribe levels from any published puzzle, not even "for testing".
+- **No borrowed names.** Never use another puzzle product's or company's name in the app name, store listing, keywords, code or marketing, and never compare Driftway to other puzzle brands. The blocklist of names lives in `CLAUDE.md`.
+- **Before launch:** trademark clearance for the app name, plus a patent and registered-design search, done by the owner (task #62). Those notes are kept outside this repo.
 
 ## Core rules
 

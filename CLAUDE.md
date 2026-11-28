@@ -19,7 +19,7 @@ A 3D sliding-tile puzzle (a sailboat escaping a forest lake) for web (GitHub Pag
   - legal and naming
   - anything only Vytautas can do (`owner-action`)
 - `src/engine` is pure TypeScript: no DOM, no three.js, no imports from other `src/` folders. `render/` and `ui/` talk to the game only through snapshots and intents.
-- Originality: lake, sailboat and tree theme only. Never use "SmartGames", "Asteroid Escape" or similar names in code, UI, store text or marketing. Never copy booklet levels. All levels come from our generator.
+- Originality: lake, sailboat and tree theme only. Never use "SmartGames", "Asteroid Escape" or similar names in code, UI, store text or marketing. Never copy levels from any published puzzle. All levels come from our generator. Never write down what inspired the game, in the repo or in issues.
 - Engine changes ship with tests in the same commit series.
 
 ## Git workflow (standing permission from Vytautas)
