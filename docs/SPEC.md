@@ -47,7 +47,7 @@ The game is a grid of voxels. A slide is legal only if the moving piece never sh
 ### Pieces
 
 - There are 9 cells, 8 pieces and exactly 1 empty cell. One piece is the **boat**; the other 7 are **obstacle tiles**.
-- A piece is a set of voxels `(dx, dy, layer)` relative to its cell's top-left spot. Most voxels sit inside the cell (dx, dy from 0 to 2). **Overhang** voxels may reach 1 spot past the cell edge (dx or dy = −1 or 3), only on layer 2.
+- A piece is a set of voxels `(dx, dy, layer)` relative to its cell's top-left spot. Most voxels sit inside the cell (dx, dy from 0 to 2). **Overhang** voxels may reach 1 spot past the cell edge (dx or dy = −1 or 3) on **layer 1 or layer 2, never on layer 0**. The limit is 1 spot in each axis, so corner overhangs such as (−1, −1) are allowed. Layer-1 overhangs are low things reaching over a tile edge: the end of a floating log, a jetty plank, a fallen trunk. Layer-2 overhangs are high things: leaning branches, the boom.
 - Pieces never rotate during play. A level sets each piece's rotation (0, 90, 180 or 270 degrees clockwise, around the cell centre) once, at setup.
 - A tile can be empty on layers 1–2 (open water). That is a legal and useful piece.
 
@@ -56,7 +56,7 @@ The game is a grid of voxels. A slide is legal only if the moving piece never sh
 - Hull: layer 1 at (1,0), (1,1), (1,2), a 3-spot hull along the cell's centre column, bow at dy = 0.
 - Mast and sail: layer 2 at (1,1).
 - Boom: layer 2 at (−1,1), (0,1), (2,1), (3,1), so it overhangs 1 spot into the cells to the left and right.
-- Effect: when the boat is not on the board edge, a tall object in the middle edge spot of a side neighbour blocks it. Sliding a tile up or down next to the boat sweeps that tile's near column under the boom, so any layer-2 voxel there blocks the slide. Low rocks pass under the boom freely.
+- Effect: when the boat is not on the board edge, a tall object in the middle edge spot of a side neighbour blocks it. Sliding a tile up or down next to the boat sweeps that tile's near column under the boom, so any layer-2 voxel there blocks the slide. Low rocks pass under the boom freely. Low overhangs (layer 1) can hit the hull's bow and stern spots (1,0) and (1,2), but never the boom.
 - Later boat types (canoe with no overhang for tutorials, a long schooner with a bowsprit) are just different voxel sets. Keep the boat data-driven.
 
 ### Moves
@@ -67,10 +67,19 @@ The game is a grid of voxels. A slide is legal only if the moving piece never sh
 4. Overhang voxels can sit above the empty cell. A piece sliding into that cell must not hit them.
 5. One tile at a time, no lifting, no rotating, no diagonal moves.
 
+### What can collide
+
+These facts follow from the rules above. Tests check them, and the solver relies on them.
+
+- **Layers never mix.** A layer-1 voxel can only hit a layer-1 voxel, and a layer-2 voxel can only hit a layer-2 voxel. So "low passes under high" always holds.
+- **Every collision involves at least one overhang voxel**, either on the moving piece or on the piece it hits. In-cell voxels of two different pieces never meet, because a slide only passes through the moving piece's own cell and the empty cell.
+- **The centre spot (1,1) of a cell can never be hit.** It is 2 spots from every cell edge, and overhangs reach only 1. Objects there (a mast, a centred birch) are scenery for collision purposes.
+
 ### Winning
 
 - Each level has one **gate**: a side (N, E, S, W) and an index 0–2 along that side, such as `{ side: "E", index: 1 }`.
 - The level is won when the boat is in the edge cell next to the gate and makes an extra slide of 3 spots out through it, passing the same swept-collision test as any move. That exit slide counts as a move.
+- The boat's orientation doesn't matter for the exit. It can leave through a gate on any side, sideways included. The exit animation turns it bow-first once it is off the board.
 - Score = number of moves. Stars: 3 if moves ≤ optimal, 2 if ≤ optimal × 1.5 (rounded up), 1 otherwise.
 
 ## Data model
@@ -92,7 +101,7 @@ export interface PieceType {
   props: PropPlacement[];  // visual objects; not used by the engine
 }
 export interface PropPlacement {
-  model: 'pine' | 'willow' | 'birch' | 'rock-s' | 'rock-l' | 'reeds' | 'log' | 'lily' | 'sloop';
+  model: 'pine' | 'willow' | 'birch' | 'rock-s' | 'rock-l' | 'reeds' | 'log' | 'jetty' | 'lily' | 'sloop';
   dx: number; dy: number; // in spots, may be fractional for looks
   rot?: number;           // degrees, visual only
   scale?: number;
@@ -156,8 +165,11 @@ Rules for the data:
 
 - The catalogue of piece types lives in `src/data/pieces.json`. Levels live in `src/data/levels/<pack>.json`.
 - At load, rotate each piece's voxels once around the cell centre (1, 1) and cache the result. Rotating (dx, dy) by 90° clockwise gives (2 − dy, dx). That formula also handles overhangs correctly, since it maps −1 to 3 and 3 to −1.
-- Two placements with the same type and rotation are **interchangeable**. The solver must treat them as identical when building state keys.
-- The validator rejects a level that has ≠ 8 pieces, ≠ 1 boat, a repeated cell, an overhang on layer 0 or 1, an overhang farther than 1 spot, or voxels that already collide in the starting layout.
+- Pieces in the same **class** are **interchangeable**. The solver must treat them as identical when building state keys. The class rules:
+  - The boat is always its own class.
+  - An obstacle's class is its set of rotated voxels on layers 1–2, minus the centre spot (1,1), which can never be hit (see "What can collide"). Two placements with the same type and rotation therefore always share a class.
+  - Optional, per level: a layer on which no piece in that level has an overhang is also left out of the class, because nothing on that layer can collide in that level.
+- The validator rejects a level that has ≠ 8 pieces, ≠ 1 boat, a repeated cell, an overhang on layer 0, an overhang farther than 1 spot in either axis, or voxels that already collide in the starting layout.
 
 ## Engine
 
@@ -173,7 +185,7 @@ The engine is pure TypeScript with no DOM or three.js imports, so the game, the 
 
 ### Solver
 
-- Breadth-first search from the start state. A state is the content of the 9 cells. Its key is a 9-character string where each character is the **class** of the piece in that cell (interchangeable pieces share a class) and `.` marks the empty cell.
+- Breadth-first search from the start state. A state is the content of the 9 cells. Its key is a 9-character string where each character is the **class** of the piece in that cell (interchangeable pieces share a class; see the class rules in Data model) and `.` marks the empty cell.
 - The goal is any state where the exit move is legal. `optimal` = depth of that state + 1.
 - Upper bound: 9! = 362,880 states with all pieces distinct, in practice far fewer. The full search must finish in under 300 ms in Node and under 1 s on a mid-range phone.
 - The solver returns the move path too. Hints use it (Game flow section).
@@ -279,7 +291,7 @@ The player must be able to see heights at a glance. Whether the boom clears an o
 | --- | --- | --- |
 | Legal move | Tile slides in 140 ms, ease-out, with a small wake | Soft water slide, light tap |
 | Blocked move | Tile moves to the first colliding offset minus 0.3, flashes the colliding voxels red, springs back (220 ms) | Wooden knock, medium tap |
-| Exit | Sail fills, boat glides out through the gate over 900 ms, camera follows a little | Wind + chime |
+| Exit | Sail fills, boat glides out through the gate over 900 ms (turning bow-first once off the board if it left sideways), camera follows a little | Wind + chime |
 | Level complete | Stars pop in one by one, confetti of leaves | Short melody |
 | Hint | First move's tile pulses with an arrow | Soft ping |
 
@@ -363,10 +375,12 @@ The engine is the product, so it gets the most tests. CI (`ci.yml`) runs `npm te
 
 - **Rotation:** rotating 4 times returns the original voxels for every catalogue piece, overhangs included. Hand-written cases for 90° and 180°.
 - **Collision, hand-built boards:** a low rock next to the boom allows the slide; a pine in the same spot blocks it. A tile sliding vertically past the boat's boom is blocked by a layer-2 voxel in its near column and allowed with only layer-1 voxels there. A branch overhanging the empty cell blocks a tile with a canopy at that spot. The boom past the board edge never blocks.
+- **Low overhangs:** a log end overhanging the empty cell blocks a tile with a low rock at that spot, but not a tile with only a canopy there. A jetty plank beside the boat blocks the hull's bow or stern spot as the boat slides past.
 - **Sweep:** a case where the final position is clear but an intermediate offset (k = 1 or 2) collides. It must be rejected.
+- **What can collide:** for random states, every collision `canSlide` reports is between voxels on the same layer, and at least one of the two voxels is an overhang (property test). No reported collision is ever at a centre spot.
 - **Reversibility:** for random states, every legal move's reverse is legal (property test, 10,000 runs). The generator relies on this.
 - **Solver:** known small boards with hand-counted optimal solutions; the returned path replays to a win in exactly `optimal` moves.
-- **Interchangeable pieces:** two identical tiles produce the same state key after swapping.
+- **Interchangeable pieces:** two identical tiles produce the same state key after swapping. Two different tile types with the same class voxels (for example, they differ only at the centre spot) also share a key.
 
 ### Level validation (`npm run validate-levels`)
 
@@ -396,7 +410,7 @@ Build in this order. Each milestone ends with a commit, green CI, and a short no
    - Done when: `npm test` and `npm run build` pass in CI and the Pages URL loads.
 2. **M1 — Engine.** Types, catalogue loading, rotation, occupancy grid, `canSlide` with collision info, `legalMoves`, `apply`, win check.
    - Done when: every engine unit test in the Testing section passes, the solver tests excepted.
-3. **M2 — Solver, catalogue and generator.** BFS solver with path, piece catalogue of 14–18 obstacle types plus the sloop, generator CLI, `validate-levels`, pack 1 (20 levels) and pack 2 (25 levels) generated.
+3. **M2 — Solver, catalogue and generator.** BFS solver with path, piece catalogue of 14–18 obstacle types plus the sloop (at least 3 of them with layer-1 overhangs, no corner overhangs in v1), generator CLI, `validate-levels`, pack 1 (20 levels) and pack 2 (25 levels) generated.
    - Done when: all levels validate in CI, pack 1 optimal moves run 3–10, and a text-mode board printer (`npm run show -- p1-07`) prints any level for review.
 4. **M3 — Playable prototype (web).** three.js scene with simple boxes for props, debug voxel overlay, swipe/tap/keyboard input, slide and bump animations, undo, restart, win detection, level select.
    - Done when: pack 1 can be played start to finish in the browser on desktop and phone, and the Playwright smoke test passes. Deploy it to Pages for first playtests.
