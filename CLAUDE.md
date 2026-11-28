@@ -10,7 +10,23 @@ A 3D sliding-tile puzzle (a sailboat escaping a forest lake) for web (GitHub Pag
 ## Working rules
 
 - Build in milestone order (M0 → M7). Don't start the next milestone until the current one's "Done when" passes in CI.
-- One issue per PR. Reference it with `Closes #N`. Keep CI green.
+- One issue at a time. Keep CI green.
+
+## Git workflow (standing permission from Vytautas)
+
+- Claude commits and pushes on its own, without asking. Use small, focused commits, one logical step each, and push after every commit so no work lives only in the container.
+- Commit messages are imperative, with a subject of ≤ 72 chars, and reference the issue (`Refs #N`). Use `Closes #N` on the final commit of an issue, so it closes when the branch reaches `main`.
+- Never commit secrets, keystores, `.env` files or real ad IDs. Never force-push or rewrite pushed history.
+- Before each commit, run `npm run lint && npm run typecheck && npm test` (once M0 exists). Don't push red commits.
+
+## Session handoff (context management)
+
+Every task should be finishable by a fresh session that has only this repo and the GitHub issues, never earlier chat history.
+
+- **Start of a task:** read this file, `docs/PROGRESS.md`, the issue and its epic, and only the spec/plan sections the issue references. Don't re-read whole files that aren't needed.
+- **End of a task:** tick the acceptance boxes, comment on the issue (what was done, anything open), update `docs/PROGRESS.md` if a milestone moved, then commit and push. Only then is the task done.
+- Decisions go into `docs/SPEC.md` / `docs/PLAN.md` / #1, not just into chat.
+- Keep tool output small: use targeted reads and greps, and `head`/`tail` on long logs and test output.
 - **Never change Core rules without asking Vytautas** (comment on #1).
 - `src/engine` is pure TypeScript: no DOM, no three.js, no imports from other `src/` folders. `render/` and `ui/` talk to the game only through snapshots and intents.
 - Originality: lake, sailboat and tree theme only. Never use "SmartGames", "Asteroid Escape" or similar names in code, UI, store text or marketing. Never copy booklet levels. All levels come from our generator.
