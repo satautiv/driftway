@@ -265,12 +265,18 @@ export class GameController implements Intents {
       return;
     }
     const moves = this.moves + 1;
+    const epoch = this.epoch;
+    const hinted = this.hinted;
     this.status = 'exiting';
     this.changed();
     await this.deps.view.playExit(cl.boat, cl.gateDir);
-    const s = stars(moves, lv.optimal, this.hinted);
+    // The boat is out, so the solve counts even if the player left during the animation.
+    const s = stars(moves, lv.optimal, hinted);
     const prevBest = this.progress.get(cl.id)?.best;
-    const newBest = this.progress.record(cl.id, moves, s, this.hinted);
+    const newBest = this.progress.record(cl.id, moves, s, hinted);
+    // A level loaded meanwhile (back + pick, which also cuts the animation short) owns the
+    // board now: don't mark it complete or show this result on it (#81).
+    if (epoch !== this.epoch) return;
     this.status = 'complete';
     // The history keeps its length; the exit move is shown in the result.
     this.changed();
@@ -279,7 +285,7 @@ export class GameController implements Intents {
       moves,
       optimal: lv.optimal,
       stars: s,
-      hinted: this.hinted,
+      hinted,
       best: prevBest === undefined ? moves : Math.min(prevBest, moves),
       newBest,
     });

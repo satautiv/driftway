@@ -258,6 +258,25 @@ describe('controller: bump and win', () => {
     expect(game.snapshot().status).toBe('complete');
   });
 
+  it('a level loaded during the exit animation stays playable and gets no result (#81)', async () => {
+    const s = setup({ 8: 'sloop' }, { empty: 0, gate: 'S2' }, true);
+    s.game.tapCell(8); // the exit starts and waits on the animation
+    await tick();
+    expect(s.game.snapshot().status).toBe('exiting');
+    // Back + pick another level before the boat is out.
+    const other = setup({ 4: 'sloop' }, { empty: 0, gate: 'N1' });
+    const cl = { ...other.b.cl, id: 'other' };
+    s.game.load({ cl, packId: 't', levelNumber: 2, optimal: other.optimal });
+    await s.view.flush(); // the old exit animation finishes
+    expect(s.game.snapshot()).toMatchObject({ status: 'playing', levelId: 'other', moves: 0 });
+    expect(s.results).toEqual([]);
+    // The finished level still counts, once, with its own stars.
+    expect(s.game.progress.get(s.b.cl.id)).toMatchObject({ best: 1, stars: 3 });
+    s.game.tryMove(1, 'W');
+    await s.view.flush();
+    expect(s.game.moves).toBe(1);
+  });
+
   it('scores 1★ past ⌈1.5 × optimal⌉', async () => {
     // Boat at 4, gate N1, gap 0: optimal 3. The long way round takes the gap 0 → 3 → 6 → 7 →
     // 8 → 5 → 2 → 1, then the boat goes N and exits: 9 moves > ⌈4.5⌉.
