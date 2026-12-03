@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import type { PieceSnapshot } from '../game/types';
 import { BOOM_BAND, LAYER_BAND, localToTile, PLATE, PLATE_THICK } from './coords';
+import { markShared } from './resources';
 import { COLORS, mat, voxelColor } from './materials';
 
 const LOW_TOP = 0.45;
@@ -15,8 +16,7 @@ function box(w: number, h: number, d: number): THREE.BoxGeometry {
   const k = `${String(w)}|${String(h)}|${String(d)}`;
   let g = boxCache.get(k);
   if (!g) {
-    g = new THREE.BoxGeometry(w, h, d);
-    g.userData.shared = true;
+    g = markShared(new THREE.BoxGeometry(w, h, d));
     boxCache.set(k, g);
   }
   return g;

@@ -9,6 +9,7 @@ import { cellToWorld, DIR_WORLD, LAYER_BAND, localToTile, spotToWorld } from './
 import { COLORS } from './materials';
 import { VoxelOverlay } from './overlay';
 import { buildTile } from './placeholders';
+import { disposeTree, fadeable, setOpacity } from './resources';
 import { Stage } from './scene';
 
 export interface ViewOptions {
@@ -191,6 +192,7 @@ export class ThreeBoardView implements BoardView {
     if (this.hint) {
       this.hint.tile.scale.set(1, 1, 1);
       this.fx.remove(this.hint.mesh);
+      disposeTree(this.hint.mesh); // each hint builds its own arrow (#86)
       this.hint = null;
     }
     if (!hint || !this.board) {
@@ -375,45 +377,4 @@ export class ThreeBoardView implements BoardView {
     }
     return !!this.fpsEl;
   }
-}
-
-function disposeTree(o: THREE.Object3D): void {
-  o.traverse((c) => {
-    if (c instanceof THREE.Mesh && c.geometry instanceof THREE.BufferGeometry) {
-      // Shared box geometries are cached in placeholders.ts; only dispose one-offs.
-      if (!c.geometry.userData.shared) c.geometry.dispose();
-    }
-  });
-}
-
-/** Give a subtree its own transparent materials, so it can fade without touching shared ones. */
-function fadeable(o: THREE.Object3D): void {
-  o.traverse((c) => {
-    if (c instanceof THREE.Mesh) {
-      const cloned = materialsOf(c).map((x) => {
-        const y = x.clone();
-        y.transparent = true;
-        return y;
-      });
-      c.material = cloned.length === 1 ? cloned[0] : cloned;
-    }
-  });
-}
-
-function setOpacity(o: THREE.Object3D, a: number): void {
-  o.traverse((c) => {
-    if (c instanceof THREE.Mesh) {
-      for (const x of materialsOf(c)) x.opacity = a;
-    }
-  });
-}
-
-function materialsOf(m: THREE.Object3D): THREE.Material[] {
-  if (!(m instanceof THREE.Mesh)) return [];
-  const mat: unknown = m.material;
-  if (Array.isArray(mat))
-    return mat.filter((x): x is THREE.Material => x instanceof THREE.Material);
-  const out: THREE.Material[] = [];
-  if (mat instanceof THREE.Material) out.push(mat as THREE.Material);
-  return out;
 }

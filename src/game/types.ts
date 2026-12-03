@@ -167,4 +167,6 @@ export interface TestHooks {
   screenDir(cell: number, dir: Dir): { x: number; y: number };
   /** Optimal solution from the start, as moves. */
   solution(levelId: string): ({ kind: 'slide'; cell: number; dir: Dir } | { kind: 'exit' })[];
+  /** Live GPU geometries and textures (three.js `renderer.info.memory`), for leak checks. */
+  gpuMemory(): { geometries: number; textures: number };
 }

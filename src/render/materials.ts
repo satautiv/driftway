@@ -1,5 +1,6 @@
 // Shared colours and materials (one material per colour, reused by every mesh).
 import * as THREE from 'three';
+import { markShared } from './resources';
 
 export const COLORS = {
   bed: 0x0e2326,
@@ -39,13 +40,15 @@ export function mat(
   const key = `${String(color)}:${opts.transparent ? 't' : ''}`;
   let m = cache.get(key);
   if (!m) {
-    m = new THREE.MeshStandardMaterial({
-      color,
-      flatShading: true,
-      roughness: 0.85,
-      metalness: 0,
-      transparent: opts.transparent ?? false,
-    });
+    m = markShared(
+      new THREE.MeshStandardMaterial({
+        color,
+        flatShading: true,
+        roughness: 0.85,
+        metalness: 0,
+        transparent: opts.transparent ?? false,
+      }),
+    );
     cache.set(key, m);
   }
   return m;

@@ -185,6 +185,7 @@ export function startApp(root: HTMLElement, flags: AppFlags): void {
         if (!cl) return [];
         return solveForTest(cl);
       },
+      gpuMemory: () => ({ ...view.stage.renderer.info.memory }),
     });
   }
 
