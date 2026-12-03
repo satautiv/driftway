@@ -153,6 +153,11 @@ export class GameController implements Intents {
   }
 
   restart(): void {
+    // After a win the input queue is closed, but Replay must still work (#80).
+    if (this.status === 'complete') {
+      if (this.level) this.load(this.level);
+      return;
+    }
     this.input(() => {
       if (!this.level) return Promise.resolve();
       this.load(this.level);

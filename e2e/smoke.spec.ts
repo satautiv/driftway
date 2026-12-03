@@ -39,6 +39,22 @@ test('p1-01: the known solution by keyboard earns 3 stars', async ({ page }) => 
   await expect(page.getByTestId('hud-level')).toHaveText('Level 2');
 });
 
+test('Replay in the complete dialog restarts the level (#80)', async ({ page }) => {
+  await openLevel(page, 'p1-01');
+  const solution = await page.evaluate(() => window.__driftway?.solution('p1-01') ?? []);
+  for (const move of solution) {
+    await page.keyboard.press(move.kind === 'exit' ? 'Enter' : ARROW[move.dir]);
+    await waitIdle(page);
+  }
+  const dialog = page.getByTestId('complete-dialog');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('btn-replay').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('hud-level')).toHaveText('Level 1');
+  await expect(page.getByTestId('hud-moves')).toHaveText('0');
+  expect(await page.evaluate(() => window.__driftway?.snapshot().status)).toBe('playing');
+});
+
 test('a blocked move bumps without changing the move counter', async ({ page }) => {
   // In p1-04's start the tile below the gap can't slide up: a tall voxel hits at k = 1.
   await openLevel(page, 'p1-04');

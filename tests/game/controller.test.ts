@@ -241,6 +241,23 @@ describe('controller: bump and win', () => {
     expect(game.moves).toBe(0);
   });
 
+  it('restart after a win (Replay) reloads the level (#80)', async () => {
+    const { game, view, b } = water();
+    await step(() => {
+      game.tapCell(8);
+    });
+    expect(game.snapshot().status).toBe('complete');
+    game.restart();
+    expect(game.snapshot()).toMatchObject({ status: 'playing', moves: 0 });
+    expect(game.board()).toEqual(b.cl.start);
+    expect(view.calls.filter((c) => c.op === 'load')).toHaveLength(2);
+    // The replayed level plays and wins again.
+    await step(() => {
+      game.tapCell(8);
+    });
+    expect(game.snapshot().status).toBe('complete');
+  });
+
   it('scores 1★ past ⌈1.5 × optimal⌉', async () => {
     // Boat at 4, gate N1, gap 0: optimal 3. The long way round takes the gap 0 → 3 → 6 → 7 →
     // 8 → 5 → 2 → 1, then the boat goes N and exits: 9 moves > ⌈4.5⌉.
