@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { solve } from '../../src/engine';
+import { solve, type BoardState, type CompiledLevel, type Move } from '../../src/engine';
 import { GameController } from '../../src/game/controller';
-import { LocalHints } from '../../src/game/hints';
+import { hintFor, LocalHints, type HintSource } from '../../src/game/hints';
 import type { LevelResult } from '../../src/game/types';
 import { board, custom, type BoardOptions, type CellSpec } from '../helpers/board';
 import { FakeView, tick } from './fakeView';
@@ -16,6 +16,31 @@ function setup(cells: Record<number, CellSpec>, opts: BoardOptions, manual = fal
   game.events.on('complete', (r) => results.push(r));
   game.load({ cl: b.cl, packId: 't', levelNumber: 1, optimal });
   return { b, view, game, results, optimal };
+}
+
+/** A hint source that answers only when told to, like a busy worker. */
+class SlowHints implements HintSource {
+  private waiting: (() => void)[] = [];
+  constructor(private readonly cl: CompiledLevel) {}
+  prepare(): void {
+    // Nothing to warm up.
+  }
+  hint(_id: string, state: BoardState): Promise<Move | null> {
+    return new Promise((resolve) =>
+      this.waiting.push(() => {
+        resolve(hintFor(this.cl, state));
+      }),
+    );
+  }
+  /** Answer every pending request and let the controller react. */
+  async answer(): Promise<void> {
+    const w = this.waiting;
+    this.waiting = [];
+    w.forEach((f) => {
+      f();
+    });
+    await tick();
+  }
 }
 
 /** Boat at 8, open water everywhere else, gap at 0. Open-water tiles are interchangeable. */
@@ -241,6 +266,42 @@ describe('controller: bump and win', () => {
     expect(game.moves).toBe(0);
   });
 
+  it('restart after a win (Replay) reloads the level (#80)', async () => {
+    const { game, view, b } = water();
+    await step(() => {
+      game.tapCell(8);
+    });
+    expect(game.snapshot().status).toBe('complete');
+    game.restart();
+    expect(game.snapshot()).toMatchObject({ status: 'playing', moves: 0 });
+    expect(game.board()).toEqual(b.cl.start);
+    expect(view.calls.filter((c) => c.op === 'load')).toHaveLength(2);
+    // The replayed level plays and wins again.
+    await step(() => {
+      game.tapCell(8);
+    });
+    expect(game.snapshot().status).toBe('complete');
+  });
+
+  it('a level loaded during the exit animation stays playable and gets no result (#81)', async () => {
+    const s = setup({ 8: 'sloop' }, { empty: 0, gate: 'S2' }, true);
+    s.game.tapCell(8); // the exit starts and waits on the animation
+    await tick();
+    expect(s.game.snapshot().status).toBe('exiting');
+    // Back + pick another level before the boat is out.
+    const other = setup({ 4: 'sloop' }, { empty: 0, gate: 'N1' });
+    const cl = { ...other.b.cl, id: 'other' };
+    s.game.load({ cl, packId: 't', levelNumber: 2, optimal: other.optimal });
+    await s.view.flush(); // the old exit animation finishes
+    expect(s.game.snapshot()).toMatchObject({ status: 'playing', levelId: 'other', moves: 0 });
+    expect(s.results).toEqual([]);
+    // The finished level still counts, once, with its own stars.
+    expect(s.game.progress.get(s.b.cl.id)).toMatchObject({ best: 1, stars: 3 });
+    s.game.tryMove(1, 'W');
+    await s.view.flush();
+    expect(s.game.moves).toBe(1);
+  });
+
   it('scores 1★ past ⌈1.5 × optimal⌉', async () => {
     // Boat at 4, gate N1, gap 0: optimal 3. The long way round takes the gap 0 → 3 → 6 → 7 →
     // 8 → 5 → 2 → 1, then the boat goes N and exits: 9 moves > ⌈4.5⌉.
@@ -384,6 +445,39 @@ describe('controller: hints', () => {
     });
     await tick();
     expect(s.results[0]).toMatchObject({ moves: 3, stars: 2, hinted: true });
+  });
+
+  it('a hint that arrives during the exit is dropped and keeps 3★ (#82)', async () => {
+    const s = setup({ 8: 'sloop' }, { empty: 0, gate: 'S2' }, true);
+    const slow = new SlowHints(s.b.cl);
+    const game = new GameController({ view: s.view, catalogue: s.b.catalogue, hints: slow });
+    const results: LevelResult[] = [];
+    game.events.on('complete', (r) => results.push(r));
+    game.load({ cl: s.b.cl, packId: 't', levelNumber: 1, optimal: s.optimal });
+    game.hint(); // the worker is busy
+    game.tapCell(8); // the boat leaves before the answer
+    await tick();
+    expect(game.snapshot().status).toBe('exiting');
+    await slow.answer();
+    await s.view.flush();
+    expect(s.view.calls.some((c) => c.op === 'hint' && c.hint)).toBe(false);
+    expect(results[0]).toMatchObject({ moves: 1, stars: 3, hinted: false });
+  });
+
+  it('a hint answered mid-animation keeps the queued move (#83)', async () => {
+    const s = setup({ 8: 'sloop' }, { empty: 0, gate: 'S2' }, true);
+    const slow = new SlowHints(s.b.cl);
+    const game = new GameController({ view: s.view, catalogue: s.b.catalogue, hints: slow });
+    game.load({ cl: s.b.cl, packId: 't', levelNumber: 1, optimal: s.optimal });
+    game.hint(); // the worker is busy, the status stays 'playing'
+    game.tryMove(1, 'W'); // slides: gap 0 → 1
+    game.tryMove(2, 'W'); // queued: gap 1 → 2
+    await slow.answer(); // the hint's run ends during the slide
+    await s.view.flush();
+    await s.view.flush();
+    expect(s.view.anims()).toHaveLength(2);
+    expect(game.moves).toBe(2);
+    expect(game.snapshot().status).toBe('playing');
   });
 
   it('x-ray toggles and shows in the snapshot', () => {

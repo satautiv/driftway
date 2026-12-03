@@ -4,6 +4,7 @@ import { attachPointerInput, ThreeBoardView } from '../render';
 import { createUi, keyAction, runKeyAction } from '../ui';
 import { GameController } from './controller';
 import { WorkerHints } from './hintWorkerClient';
+import SolverWorker from './solverWorker?worker';
 import { LocalHints, type HintSource } from './hints';
 import { allLevels, catalogue, compiledLevel, levelById, PACK_NAMES, packs } from './levels';
 import type { AppIntents, Dir, PackSummary, TestHooks } from './types';
@@ -50,16 +51,19 @@ export function startApp(root: HTMLElement, flags: AppFlags): void {
     timeScale: (flags.test ? 0.1 : 1) * flags.anim,
   });
 
-  let hints: HintSource;
-  try {
-    hints = new WorkerHints(levelById);
-  } catch {
+  const localHints = (): HintSource => {
     const map = new Map<string, CompiledLevel>();
     for (const l of allLevels) {
       const cl = compiledLevel(l.id);
       if (cl) map.set(l.id, cl);
     }
-    hints = new LocalHints(map);
+    return new LocalHints(map);
+  };
+  let hints: HintSource;
+  try {
+    hints = new WorkerHints(new SolverWorker(), levelById, localHints);
+  } catch {
+    hints = localHints();
   }
   const game = new GameController({ view, catalogue, hints });
 
@@ -181,6 +185,7 @@ export function startApp(root: HTMLElement, flags: AppFlags): void {
         if (!cl) return [];
         return solveForTest(cl);
       },
+      gpuMemory: () => ({ ...view.stage.renderer.info.memory }),
     });
   }
 

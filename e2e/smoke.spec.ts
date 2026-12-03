@@ -39,6 +39,42 @@ test('p1-01: the known solution by keyboard earns 3 stars', async ({ page }) => 
   await expect(page.getByTestId('hud-level')).toHaveText('Level 2');
 });
 
+test('repeated hints free their arrows (#86)', async ({ page }) => {
+  await openLevel(page, 'p1-05');
+  const geometries = () => page.evaluate(() => window.__driftway?.gpuMemory().geometries ?? -1);
+  await page.waitForTimeout(300); // the board's first frames
+  const base = await geometries();
+  expect(base).toBeGreaterThan(0);
+  await page.keyboard.press('h');
+  await page.waitForFunction(() => window.__driftway?.snapshot().hinted === true);
+  // One arrow on screen = one geometry more than the board alone.
+  await expect.poll(geometries).toBe(base + 1);
+  // Each hint replaces the arrow with a new one, and the old one must be freed. Wait long
+  // enough for every arrow to be drawn (an arrow never drawn never reaches the GPU). The
+  // count can dip by one between two arrows, so wait for it to settle: a leak only grows it.
+  for (let i = 0; i < 6; i++) {
+    await page.keyboard.press('h');
+    await page.waitForTimeout(300);
+  }
+  await expect.poll(geometries).toBe(base + 1);
+});
+
+test('Replay in the complete dialog restarts the level (#80)', async ({ page }) => {
+  await openLevel(page, 'p1-01');
+  const solution = await page.evaluate(() => window.__driftway?.solution('p1-01') ?? []);
+  for (const move of solution) {
+    await page.keyboard.press(move.kind === 'exit' ? 'Enter' : ARROW[move.dir]);
+    await waitIdle(page);
+  }
+  const dialog = page.getByTestId('complete-dialog');
+  await expect(dialog).toBeVisible();
+  await page.getByTestId('btn-replay').click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByTestId('hud-level')).toHaveText('Level 1');
+  await expect(page.getByTestId('hud-moves')).toHaveText('0');
+  expect(await page.evaluate(() => window.__driftway?.snapshot().status)).toBe('playing');
+});
+
 test('a blocked move bumps without changing the move counter', async ({ page }) => {
   // In p1-04's start the tile below the gap can't slide up: a tall voxel hits at k = 1.
   await openLevel(page, 'p1-04');

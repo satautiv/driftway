@@ -153,6 +153,11 @@ export class GameController implements Intents {
   }
 
   restart(): void {
+    // After a win the input queue is closed, but Replay must still work (#80).
+    if (this.status === 'complete') {
+      if (this.level) this.load(this.level);
+      return;
+    }
     this.input(() => {
       if (!this.level) return Promise.resolve();
       this.load(this.level);
@@ -185,7 +190,11 @@ export class GameController implements Intents {
     let next: Action | null = action;
     while (next) {
       await next();
-      next = this.status === 'playing' ? this.queued : null;
+      // Two runs can overlap: a hint waits on the worker with the status still 'playing', so
+      // a move can start meanwhile. Only an idle board may take the queued move; otherwise
+      // leave it for the run whose animation is still going (#83).
+      if (this.status !== 'playing') return;
+      next = this.queued;
       this.queued = null;
     }
   }
@@ -260,12 +269,18 @@ export class GameController implements Intents {
       return;
     }
     const moves = this.moves + 1;
+    const epoch = this.epoch;
+    const hinted = this.hinted;
     this.status = 'exiting';
     this.changed();
     await this.deps.view.playExit(cl.boat, cl.gateDir);
-    const s = stars(moves, lv.optimal, this.hinted);
+    // The boat is out, so the solve counts even if the player left during the animation.
+    const s = stars(moves, lv.optimal, hinted);
     const prevBest = this.progress.get(cl.id)?.best;
-    const newBest = this.progress.record(cl.id, moves, s, this.hinted);
+    const newBest = this.progress.record(cl.id, moves, s, hinted);
+    // A level loaded meanwhile (back + pick, which also cuts the animation short) owns the
+    // board now: don't mark it complete or show this result on it (#81).
+    if (epoch !== this.epoch) return;
     this.status = 'complete';
     // The history keeps its length; the exit move is shown in the result.
     this.changed();
@@ -274,7 +289,7 @@ export class GameController implements Intents {
       moves,
       optimal: lv.optimal,
       stars: s,
-      hinted: this.hinted,
+      hinted,
       best: prevBest === undefined ? moves : Math.min(prevBest, moves),
       newBest,
     });
@@ -305,7 +320,9 @@ export class GameController implements Intents {
     const epoch = this.epoch;
     const state = this.state.slice();
     const move = await src.hint(lv.cl.id, state);
-    if (epoch !== this.epoch || !move || this.status === 'complete') return;
+    // Too late once the boat is leaving: it gave no help, so it doesn't cap the stars (#82).
+    const live = this.status === 'playing' || this.status === 'animating';
+    if (epoch !== this.epoch || !move || !live) return;
     // A hint caps this solve at 2★ (SPEC → Hints), even if the board moved meanwhile.
     this.hinted = true;
     if (stateKey(lv.cl, state) !== stateKey(lv.cl, this.state)) {
