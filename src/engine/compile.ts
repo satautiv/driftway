@@ -110,6 +110,12 @@ export function compileLevel(
 ): CompiledLevel {
   const { dropLayers = true, strictClasses = false } = options;
   const types = new Map(catalogue.map((t) => [t.id, t]));
+  // Exactly one empty cell: a full board makes the solver's empty-cell scan run forever (#85).
+  if (level.pieces.length !== 8) {
+    throw new DataError(
+      `level ${level.id}: needs exactly 8 pieces, has ${String(level.pieces.length)}`,
+    );
+  }
 
   const rotated = level.pieces.map((p) => {
     const type = types.get(p.type);

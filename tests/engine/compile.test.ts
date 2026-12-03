@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compileLevel, gateCell, rotatedVoxels } from '../../src/engine/compile';
+import { DataError } from '../../src/engine/errors';
 import { keyNum, stateKey } from '../../src/engine/keys';
 import { rotateVoxel, rotateVoxels } from '../../src/engine/rotate';
 import type { Rotation, Voxel } from '../../src/engine/types';
@@ -141,6 +142,15 @@ describe('compileLevel', () => {
         catalogue,
       ),
     ).toThrow(/used twice/);
+  });
+
+  it('throws unless there are exactly 8 pieces, so the board keeps one empty cell (#85)', () => {
+    const { level, catalogue } = boardLevel({ 4: 'sloop' }, { empty: 0 });
+    const full = [...level.pieces, { type: 'open-water', rot: 0 as const, cell: 0 }];
+    expect(() => compileLevel({ ...level, pieces: full }, catalogue)).toThrow(DataError);
+    expect(() => compileLevel({ ...level, pieces: full }, catalogue)).toThrow(/exactly 8 pieces/);
+    const short = level.pieces.filter((p) => p.cell !== 1);
+    expect(() => compileLevel({ ...level, pieces: short }, catalogue)).toThrow(/has 7/);
   });
 });
 
