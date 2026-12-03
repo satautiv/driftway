@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { solve } from '../../src/engine';
+import { solve, type BoardState, type CompiledLevel, type Move } from '../../src/engine';
 import { GameController } from '../../src/game/controller';
-import { LocalHints } from '../../src/game/hints';
+import { hintFor, LocalHints, type HintSource } from '../../src/game/hints';
 import type { LevelResult } from '../../src/game/types';
 import { board, custom, type BoardOptions, type CellSpec } from '../helpers/board';
 import { FakeView, tick } from './fakeView';
@@ -16,6 +16,31 @@ function setup(cells: Record<number, CellSpec>, opts: BoardOptions, manual = fal
   game.events.on('complete', (r) => results.push(r));
   game.load({ cl: b.cl, packId: 't', levelNumber: 1, optimal });
   return { b, view, game, results, optimal };
+}
+
+/** A hint source that answers only when told to, like a busy worker. */
+class SlowHints implements HintSource {
+  private waiting: (() => void)[] = [];
+  constructor(private readonly cl: CompiledLevel) {}
+  prepare(): void {
+    // Nothing to warm up.
+  }
+  hint(_id: string, state: BoardState): Promise<Move | null> {
+    return new Promise((resolve) =>
+      this.waiting.push(() => {
+        resolve(hintFor(this.cl, state));
+      }),
+    );
+  }
+  /** Answer every pending request and let the controller react. */
+  async answer(): Promise<void> {
+    const w = this.waiting;
+    this.waiting = [];
+    w.forEach((f) => {
+      f();
+    });
+    await tick();
+  }
 }
 
 /** Boat at 8, open water everywhere else, gap at 0. Open-water tiles are interchangeable. */
@@ -420,6 +445,23 @@ describe('controller: hints', () => {
     });
     await tick();
     expect(s.results[0]).toMatchObject({ moves: 3, stars: 2, hinted: true });
+  });
+
+  it('a hint that arrives during the exit is dropped and keeps 3★ (#82)', async () => {
+    const s = setup({ 8: 'sloop' }, { empty: 0, gate: 'S2' }, true);
+    const slow = new SlowHints(s.b.cl);
+    const game = new GameController({ view: s.view, catalogue: s.b.catalogue, hints: slow });
+    const results: LevelResult[] = [];
+    game.events.on('complete', (r) => results.push(r));
+    game.load({ cl: s.b.cl, packId: 't', levelNumber: 1, optimal: s.optimal });
+    game.hint(); // the worker is busy
+    game.tapCell(8); // the boat leaves before the answer
+    await tick();
+    expect(game.snapshot().status).toBe('exiting');
+    await slow.answer();
+    await s.view.flush();
+    expect(s.view.calls.some((c) => c.op === 'hint' && c.hint)).toBe(false);
+    expect(results[0]).toMatchObject({ moves: 1, stars: 3, hinted: false });
   });
 
   it('x-ray toggles and shows in the snapshot', () => {

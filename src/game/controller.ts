@@ -316,7 +316,9 @@ export class GameController implements Intents {
     const epoch = this.epoch;
     const state = this.state.slice();
     const move = await src.hint(lv.cl.id, state);
-    if (epoch !== this.epoch || !move || this.status === 'complete') return;
+    // Too late once the boat is leaving: it gave no help, so it doesn't cap the stars (#82).
+    const live = this.status === 'playing' || this.status === 'animating';
+    if (epoch !== this.epoch || !move || !live) return;
     // A hint caps this solve at 2★ (SPEC → Hints), even if the board moved meanwhile.
     this.hinted = true;
     if (stateKey(lv.cl, state) !== stateKey(lv.cl, this.state)) {
