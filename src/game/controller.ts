@@ -190,7 +190,11 @@ export class GameController implements Intents {
     let next: Action | null = action;
     while (next) {
       await next();
-      next = this.status === 'playing' ? this.queued : null;
+      // Two runs can overlap: a hint waits on the worker with the status still 'playing', so
+      // a move can start meanwhile. Only an idle board may take the queued move; otherwise
+      // leave it for the run whose animation is still going (#83).
+      if (this.status !== 'playing') return;
+      next = this.queued;
       this.queued = null;
     }
   }

@@ -464,6 +464,22 @@ describe('controller: hints', () => {
     expect(results[0]).toMatchObject({ moves: 1, stars: 3, hinted: false });
   });
 
+  it('a hint answered mid-animation keeps the queued move (#83)', async () => {
+    const s = setup({ 8: 'sloop' }, { empty: 0, gate: 'S2' }, true);
+    const slow = new SlowHints(s.b.cl);
+    const game = new GameController({ view: s.view, catalogue: s.b.catalogue, hints: slow });
+    game.load({ cl: s.b.cl, packId: 't', levelNumber: 1, optimal: s.optimal });
+    game.hint(); // the worker is busy, the status stays 'playing'
+    game.tryMove(1, 'W'); // slides: gap 0 → 1
+    game.tryMove(2, 'W'); // queued: gap 1 → 2
+    await slow.answer(); // the hint's run ends during the slide
+    await s.view.flush();
+    await s.view.flush();
+    expect(s.view.anims()).toHaveLength(2);
+    expect(game.moves).toBe(2);
+    expect(game.snapshot().status).toBe('playing');
+  });
+
   it('x-ray toggles and shows in the snapshot', () => {
     const s = water();
     s.game.toggleXray();
