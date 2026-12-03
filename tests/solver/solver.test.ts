@@ -189,7 +189,9 @@ describe('solver properties (random layouts)', () => {
       }),
       { numRuns: 60, seed: 11 },
     );
-  });
+    // ~4 s on a 4-core machine running test files in parallel, too close to the 5 s default.
+    // Speed is gated by `npm run perf`; this test is about correctness.
+  }, 30_000);
 
   it('cachedAnalysis memoises per level', () => {
     const cl = board({ 4: 'sloop' }, { empty: 1 }).cl;
