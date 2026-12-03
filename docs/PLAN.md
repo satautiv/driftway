@@ -269,7 +269,7 @@ Picked by Claude under delegation, each with its reason:
 Picked by Claude under delegation, each with its reason:
 
 - **`src/game/types.ts` declares its own plain types** (`Dir`, `BoardSnapshot`, `BumpInfo`, `TestHooks`, …) instead of re-exporting engine types. *Why: render/ui then never depend on the engine, even transitively, and e2e can import them without pulling in the app.*
-- **The controller queues a closure, not a move** (one slot; `restart`, `undo` and `hint` queue too, `toggleXray` runs at once). *Why: every intent goes through the same "playing → run, animating → queue, else drop" rule.*
+- **The controller queues a closure, not a move** (one slot; `restart`, `undo` and `hint` queue too, `toggleXray` runs at once). *Why: every intent goes through the same "playing → run, animating → queue, else drop" rule.* Exception (#80): `restart` after a win reloads directly, so Replay works. See §3.13 for how overlapping runs share the slot.
 - **Every loop is even-length.** The gap walks a grid, which is bipartite, so a position can't recur after an odd number of moves. The #30 "3-move loop" example is tested as 4- and 8-move loops (one of them only rotates identical water tiles).
 - **Bump info carries the mover's voxel** (`moverVoxel` = hit spot − k·dir − cell origin) as well as the hit spot. *Why: the flash marks both voxels, and the mover's flash rides along with its tile.*
 - **Placeholders are drawn from collision voxels, not props.** Low voxels are full-spot blocks 0–0.45, high voxels float at 1.1–2.2, a thin trunk joins them where a spot holds both, and the sloop has a hull, white mast, a 5-spot boom at 1.3–1.6 and a sail spanning it. *Why: what you see is exactly what collides. The first try (low blocks to 0.7, sun from behind) read as one height band in screenshots.*
@@ -286,6 +286,17 @@ Picked by Claude under delegation, each with its reason:
 - **Playwright pinned to 1.63.0**, the version preinstalled in the cloud container, so local runs need no browser download. CI installs Chromium itself and plays the exact `dist` artifact it deploys, under the Pages base path.
 - **The smoke test plays all of pack 1** through Next on a desktop (keyboard) and a phone profile (taps), not just p1-01. *Why: that is the M3 Done-when, and it costs about 30 s.*
 - **Bundle:** 170 kB gzip for the app plus a separate worker chunk, against the 450 kB budget (the CI check is #48).
+
+### 3.13 Review fixes (M4)
+
+From a whole-repo code review (#80–#86). Picked by Claude under delegation, each with its reason:
+
+- **Runs can overlap, and only an idle board takes the queued move** (#83). A hint waits on the worker with the status still `playing`, so a move can start a second run meanwhile. A run that ends while the board is animating leaves the slot alone. *Why: taking the slot is one synchronous read-and-clear, so exactly one run gets it in any interleaving, and no intent needs special handling.*
+- **An exit finishes on its own epoch** (#81). The solve is recorded once the boat is out, even if the player left during the animation, but the `complete` status and event go only to the board that exited. Stars use the `hinted` flag from when the exit started.
+- **A hint that arrives after the exit starts is dropped** (#82). *Why: it was never shown, so it gave no help (SPEC → Hints: 3★ means solved without help).*
+- **Hint worker failures fall back to `LocalHints` on the main thread** (#84). A request the worker can't answer gets an `error` reply and is answered by the fallback. A worker `error` or `messageerror` terminates the worker and moves all pending and later hints to the fallback, which is built only on first use. The message handling lives in `solverHandler.ts` so Node tests can drive it. *Why: a hint must never hang, and the main-thread solver gives the same answer, just less smoothly.*
+- **`compileLevel` requires exactly 8 pieces** (#85). *Why: the engine is a public API for tests and tools, and a full board makes the solver's empty-cell scan run forever.*
+- **GPU resources: cached = shared, everything else is owned by its subtree** (#86). `mat()` colours and `box()` geometries carry `userData.shared`. `disposeTree` frees every other geometry and material. The exit fade frees the one-off originals it clones. `render/resources.ts` holds these helpers, and `window.__driftway.gpuMemory()` lets e2e check that the geometry count stays flat.
 
 ## 4. Implementation plan (issues)
 
